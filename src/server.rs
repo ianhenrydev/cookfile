@@ -6,6 +6,7 @@ use std::time::Duration;
 use anyhow::Context;
 use axum::Router;
 use axum::http::{HeaderName, Request, Response};
+use axum::middleware;
 use tokio::net::TcpListener;
 use tower_http::request_id::{
     MakeRequestId, PropagateRequestIdLayer, RequestId, SetRequestIdLayer,
@@ -15,6 +16,8 @@ use tracing::{Level, Span};
 
 use crate::auth::{self, RateLimiter};
 use crate::config::Config;
+use crate::core::ingredients::Seed;
+use crate::mcp;
 use crate::store::Store;
 use crate::web;
 
@@ -42,11 +45,19 @@ impl AppState {
 
 /// The full application router.
 ///
-/// Routes that need a member go behind [`auth::require_member`] as they arrive:
-/// MCP in M2, web pages in M5.
+/// Routes that need a member go behind [`auth::require_member`]: MCP now, web pages in M5.
 pub fn router(state: AppState) -> Router {
+    let mcp = mcp::service(state.clone());
+    let protected = Router::new()
+        .route_service("/mcp", mcp.clone())
+        .route_service("/mcp/t/{token}", mcp)
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            auth::require_member,
+        ));
     Router::new()
         .merge(web::public_routes())
+        .merge(protected)
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(make_span)
@@ -64,6 +75,16 @@ pub async fn serve(config: Config) -> anyhow::Result<()> {
         .await
         .with_context(|| format!("opening database {}", config.database.path.display()))?;
     store.migrate().await.context("applying migrations")?;
+    let seed = Seed::embedded().context("reading the built-in ingredient seed")?;
+    let seeded = store
+        .apply_seed(&seed)
+        .await
+        .context("applying ingredient seed")?;
+    tracing::info!(
+        ingredients_added = seeded.ingredients_added,
+        aliases_added = seeded.aliases_added,
+        "ingredient seed applied"
+    );
 
     let listener = TcpListener::bind(config.server.bind)
         .await

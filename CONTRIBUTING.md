@@ -31,6 +31,14 @@ cargo run -- user add --household <household-id> --name Me                  # pr
 cargo run -- serve                                                           # http://127.0.0.1:8080/healthz
 ```
 
+The MCP endpoint is `/mcp` with the token as a bearer token, or `/mcp/t/<token>` for clients that can't set headers. For example, to connect Claude Code:
+
+```sh
+claude mcp add --transport http cookfile http://127.0.0.1:8080/mcp --header "Authorization: Bearer <token>"
+```
+
+Canonical ingredients and their aliases live in `seed/ingredients.toml`. `cargo test` checks it (known aisles, no name or alias claimed twice), and `migrate` and `serve` apply new entries automatically.
+
 By default the server listens on `127.0.0.1:8080` and stores data in `./cookfile.db`. To change that, copy `cookfile.example.toml` to `cookfile.toml` (git-ignored) or set `COOKFILE_<SECTION>_<KEY>` environment variables, e.g. `COOKFILE_DATABASE_PATH`.
 
 Before you open a PR, these must pass (CI runs the same):

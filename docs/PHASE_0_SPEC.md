@@ -123,10 +123,12 @@ Serve in warm @flour tortilla{8} with @lime{1} wedges.
 ```
 
 ### Parsing rules
-- Parse with the `cooklang` crate. Pin the version; enable only extensions we document.
+- Parse with the `cooklang` crate. Pin the version; enable only extensions we document. Phase 0 uses the parser's canonical mode (no extensions): front matter, sections (`== Name ==`), notes (`> text`), and fixed amounts (`{=1%tsp}`).
 - Parse errors → tool error with line/column and the parser's message (§7.0).
 - Ingredient names are matched to canonical ingredients via `ingredient_alias` (lowercased, trimmed, simple singularization). Unmatched names are kept with `ingredient_id = NULL` and reported as warnings.
-- Quantities that are non-numeric (`some`, `to taste`) keep `quantity = NULL` and `quantity_text` set; they are never scaled.
+- Quantities that are non-numeric (`some`, `to taste`) or ranges (`2-3`) keep `quantity = NULL` and `quantity_text` set; they are never scaled.
+- Each mention of an ingredient is its own `recipe_ingredient` row. `get_recipe` merges repeat mentions for display: same name and unit add up, and a bare mention (`@salt{}`) folds into one with an amount.
+- A unit containing `@ # ~ { }` means a missing `}`; that's a parse error, not a unit.
 
 ## 6. Data model
 
@@ -216,6 +218,8 @@ CREATE TABLE recipe_ingredient (
   quantity_text  TEXT,                             -- original text, always set if present
   unit           TEXT,                             -- normalized unit token, e.g. "tbsp", "lb"
   note           TEXT,
+  fixed          INTEGER NOT NULL DEFAULT 0,       -- 1 for {=...} amounts, never scaled (0002)
+  normalized_name TEXT NOT NULL DEFAULT '',        -- normalized raw_name, for matching (0002)
   PRIMARY KEY (recipe_id, position)
 );
 
@@ -576,7 +580,7 @@ Phase 0 deliberately avoids unit conversion. Algorithm for `get_plan_ingredients
 Map common spellings to tokens: `tablespoon(s)/tbsp/T` → `tbsp`; `teaspoon(s)/tsp/t` → `tsp`; `cup(s)/c` → `cup`; `pound(s)/lb(s)` → `lb`; `ounce(s)/oz` → `oz`; `gram(s)/g` → `g`; `clove(s)` → `clove`; `can(s)` → `can`. Unknown units pass through lowercased.
 
 ### Ingredient seed
-`seed/ingredients.toml` with ~300 common ingredients, their aisle, and aliases. Generate the first draft with an LLM, review by hand, commit. Loaded by `cookfile migrate --seed`.
+`seed/ingredients.toml` with ~300 common ingredients, their aisle, and aliases. Generate the first draft with an LLM, review by hand, commit. Compiled into the binary and applied by `cookfile migrate` and on `cookfile serve` startup. Applying it is idempotent: it adds missing ingredients and aliases and updates aisles, but never removes or changes an existing alias, so local fixes survive.
 
 ```toml
 [[ingredient]]
@@ -614,7 +618,7 @@ Styling: system font stack, max-width ~38rem, large line height, `prefers-color-
 
 ```
 cookfile serve [--config cookfile.toml]
-cookfile migrate [--seed]
+cookfile migrate                                       # also applies the ingredient seed
 cookfile household create --name "Example household" --tz America/New_York
 cookfile user add --household <id> --name <name>
 cookfile user revoke <member-id>
@@ -758,7 +762,7 @@ CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, build Docker 
 
 - [x] **M0 — Open-source scaffold** (first commit): licenses, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, templates, docs.
 - [x] **M1 — Skeleton** (½ weekend): Cargo project (`license = "MIT OR Apache-2.0"`), CI workflow, config, axum `/healthz`, sqlx migrations, CLI `household`/`user` commands, token auth extractor, Dockerfile.
-- [ ] **M2 — Recipes core** (1 weekend): Cooklang parse + metadata, ingredient seed + normalization, save transaction, FTS, scaling. Tools 3, 4, 5. Unit tests.
+- [x] **M2 — Recipes core** (1 weekend): Cooklang parse + metadata, ingredient seed + normalization, save transaction, FTS, scaling. Tools 3, 4, 5. Unit tests.
 - [ ] **M3 — Household, plan, history** (½ weekend): tools 1, 2, 6, 7, 9, 10. Rule conflicts. Date resolution.
 - [ ] **M4 — Aggregation** (¼ weekend): tool 8 + tests.
 - [ ] **M5 — Web + deploy** (½ weekend): `/`, `/r/{slug}`, login, CSS; deploy with TLS + Litestream; restore drill.

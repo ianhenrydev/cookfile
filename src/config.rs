@@ -28,7 +28,8 @@ pub struct Config {
 pub struct ServerConfig {
     /// Address to listen on.
     pub bind: SocketAddr,
-    /// Externally visible base URL, used to build links (no trailing slash).
+    /// Externally visible base URL, used to build links (no trailing slash). Its host,
+    /// plus loopback names, is the allow-list for the MCP endpoint's Host header.
     pub public_url: String,
     /// Secret for signing web session cookies. Required once web login ships (M5).
     pub cookie_secret: Option<String>,
