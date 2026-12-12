@@ -3,6 +3,7 @@
 
 use std::fmt::Write;
 
+use crate::core::aggregate::{Amount, ShoppingList};
 use crate::core::history::{HistoryView, LogCookedOutcome};
 use crate::core::household::{HouseholdView, RuleValue};
 use crate::core::plan::{PlanView, SetPlanOutcome};
@@ -337,6 +338,68 @@ pub fn history(history: &HistoryView) -> String {
         let _ = write!(out, "\nTop rated: {}", rated.join(", "));
     }
     out
+}
+
+pub fn shopping_list(list: &ShoppingList) -> String {
+    let (start, end) = (&list.range.start, &list.range.end);
+    if list.recipes.is_empty() {
+        return format!("No recipes planned from {start} to {end}.");
+    }
+    let mut out = format!(
+        "Shopping list for {start} to {end}, from {}: {}",
+        count(list.recipes.len(), "recipe"),
+        list.recipes.join(", ")
+    );
+    let line = |out: &mut String, name: &str, amounts: &[Amount], staple: bool| {
+        let _ = write!(out, "\n- {name}");
+        if !amounts.is_empty() {
+            let amounts: Vec<String> = amounts.iter().map(amount).collect();
+            let _ = write!(out, ": {}", amounts.join(" + "));
+        }
+        if staple {
+            out.push_str(" (staple)");
+        }
+    };
+    for aisle in &list.aisles {
+        let _ = write!(out, "\n{}:", capitalize(&aisle.aisle));
+        for item in &aisle.items {
+            line(&mut out, &item.name, &item.amounts, item.staple);
+        }
+    }
+    if !list.unmatched.is_empty() {
+        out.push_str("\nNot recognized (add as written):");
+        for item in &list.unmatched {
+            line(&mut out, &item.raw_name, &item.amounts, false);
+        }
+    }
+    if !list.excluded_staples.is_empty() {
+        let _ = write!(
+            out,
+            "\nStaples left out: {}",
+            list.excluded_staples.join(", ")
+        );
+    }
+    out
+}
+
+fn amount(a: &Amount) -> String {
+    let value = match (a.quantity, &a.quantity_text) {
+        (Some(q), _) => format_quantity(q),
+        (None, Some(text)) => text.clone(),
+        (None, None) => String::new(),
+    };
+    match &a.unit {
+        Some(unit) => format!("{value} {unit}"),
+        None => value,
+    }
+}
+
+fn capitalize(s: &str) -> String {
+    let mut chars = s.chars();
+    chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 fn push_warnings(out: &mut String, warnings: &[WarningView]) {

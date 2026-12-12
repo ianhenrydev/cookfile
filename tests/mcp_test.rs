@@ -149,7 +149,13 @@ async fn lists_tools_with_schemas_and_hints() {
         Some("cookfile")
     );
     let instructions = info.instructions.as_deref().unwrap_or("");
-    for tool in ["get_household", "search_recipes", "set_plan", "log_cooked"] {
+    for tool in [
+        "get_household",
+        "search_recipes",
+        "set_plan",
+        "get_plan_ingredients",
+        "log_cooked",
+    ] {
         assert!(instructions.contains(tool), "instructions mention {tool}");
     }
 
@@ -170,6 +176,7 @@ async fn lists_tools_with_schemas_and_hints() {
             ("get_history", Some(true)),
             ("get_household", Some(true)),
             ("get_plan", Some(true)),
+            ("get_plan_ingredients", Some(true)),
             ("get_recipe", Some(true)),
             ("log_cooked", Some(false)),
             ("save_recipe", Some(false)),
@@ -286,6 +293,24 @@ async fn a_planning_session() {
     let week = week.structured_content.as_ref().unwrap();
     assert_eq!(week["entries"].as_array().unwrap().len(), 2);
     assert_eq!(week["unplanned_dates"], json!([]));
+
+    let list = client
+        .call(
+            "get_plan_ingredients",
+            json!({ "start": "today", "days": 2 }),
+        )
+        .await;
+    let shopping = list.structured_content.as_ref().unwrap();
+    assert_eq!(shopping["recipes"], json!(["sheet-pan-chicken-fajitas"]));
+    assert_eq!(shopping["excluded_staples"], json!(["olive oil", "salt"]));
+    assert_eq!(shopping["aisles"][0]["aisle"], "produce");
+    assert!(text(&list).contains("Shopping list for"), "{}", text(&list));
+    assert!(
+        text(&list).contains("- chicken breast: 0.75 lb"),
+        "{}",
+        text(&list)
+    );
+    assert!(text(&list).contains("Staples left out: olive oil, salt"));
 
     let bad_plan = client
         .call(

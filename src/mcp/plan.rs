@@ -1,5 +1,5 @@
-//! Plan and history tools: `get_plan`, `set_plan`, `log_cooked`, `get_history`
-//! (spec §7.6–7.7, 7.9–7.10).
+//! Plan and history tools: `get_plan`, `set_plan`, `get_plan_ingredients`,
+//! `log_cooked`, `get_history` (spec §7.6–7.10).
 
 use axum::http::request::Parts;
 use rmcp::handler::server::tool::{Extension, schema_for_output};
@@ -8,6 +8,7 @@ use rmcp::model::CallToolResult;
 use rmcp::{ErrorData, tool, tool_router};
 
 use super::{Cookfile, respond, text};
+use crate::core::aggregate::{self, IngredientsRequest, ShoppingList};
 use crate::core::history::{self, HistoryRequest, HistoryView, LogCookedOutcome, LogCookedRequest};
 use crate::core::plan::{self, GetPlanRequest, PlanView, SetPlanOutcome, SetPlanRequest};
 
@@ -55,6 +56,34 @@ impl Cookfile {
             plan::set(self.context(&caller), request).await,
             text::plan_set,
         )
+    }
+
+    #[tool(
+        description = "Get the combined ingredient list for planned recipes in a date range, scaled to planned servings, grouped by aisle. Staples are excluded unless include_staples is true. Use this to build the shopping list.",
+        output_schema = schema_for_output::<ShoppingList>(),
+        annotations(
+            title = "Get plan ingredients",
+            read_only_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn get_plan_ingredients(
+        &self,
+        Extension(parts): Extension<Parts>,
+        Parameters(request): Parameters<IngredientsRequest>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let caller = self.caller(&parts).await?;
+        let result = aggregate::plan_ingredients(self.context(&caller), request).await;
+        if let Ok(list) = &result {
+            // The unmatched rate sizes Phase 1's ingredient work (spec §20).
+            tracing::info!(
+                request_id = caller.request_id.as_str(),
+                items = list.item_count(),
+                unmatched = list.unmatched.len(),
+                "shopping list"
+            );
+        }
+        respond("get_plan_ingredients", &caller, result, text::shopping_list)
     }
 
     #[tool(

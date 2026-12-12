@@ -12,7 +12,7 @@ use super::ingredients::IngredientIndex;
 use super::recipes::{Context, MAX_SERVINGS, WarningView, names_of, web_url};
 use super::rules::RuleSet;
 use super::{Error, Result};
-use crate::store::{PlanRow, PlanWrite, RecipeRow};
+use crate::store::{Household, PlanRow, PlanWrite, RecipeRow};
 
 /// Default and maximum days `get_plan` shows.
 const DEFAULT_DAYS: u32 = 7;
@@ -127,18 +127,27 @@ pub struct SetPlanOutcome {
 
 /// The plan for a range of days.
 pub async fn get(ctx: Context<'_>, request: GetPlanRequest) -> Result<PlanView> {
-    let today = dates::today_in(&ctx.household.time_zone);
-    let start_input = request.start.as_deref().unwrap_or("this_week");
-    let start = dates::resolve_start(start_input, today, week_start(ctx.household))
+    let (start, end) = resolve_window(ctx.household, request.start.as_deref(), request.days)?;
+    view(ctx, start, end).await
+}
+
+/// First and last day of a `start` + `days` window (default: this week, 7 days; at
+/// most 14), as `get_plan` and `get_plan_ingredients` read them.
+pub(crate) fn resolve_window(
+    household: &Household,
+    start: Option<&str>,
+    days: Option<u32>,
+) -> Result<(Date, Date)> {
+    let today = dates::today_in(&household.time_zone);
+    let start = dates::resolve_start(start.unwrap_or("this_week"), today, week_start(household))
         .map_err(Error::Fixable)?;
-    let days = request.days.unwrap_or(DEFAULT_DAYS);
+    let days = days.unwrap_or(DEFAULT_DAYS);
     if !(1..=MAX_DAYS).contains(&days) {
         return Err(Error::Fixable(format!(
             "days must be between 1 and {MAX_DAYS} (got {days})."
         )));
     }
-    let end = dates::add_days(start, i64::from(days) - 1);
-    view(ctx, start, end).await
+    Ok((start, dates::add_days(start, i64::from(days) - 1)))
 }
 
 /// Set plan slots, all or nothing, and return the affected days with warnings.

@@ -513,7 +513,7 @@ Each `recipe` also carries a `web_url` scaled to the planned servings. `unplanne
 ### 7.8 `get_plan_ingredients`
 **Description:** "Get the combined ingredient list for planned recipes in a date range, scaled to planned servings, grouped by aisle. Staples are excluded unless include_staples is true. Use this to build the shopping list."
 
-**Input:** `{ "start": "next_week", "days": 7, "include_staples": false }`
+**Input:** `{ "start": "next_week", "days": 7, "include_staples": false }` — `start` and `days` as in `get_plan` (default `this_week`, 1–14 days).
 
 **Output:**
 ```json
@@ -535,6 +535,11 @@ Each `recipe` also carries a `web_url` scaled to the planned servings. `unplanne
   "excluded_staples": ["kosher salt", "olive oil"]
 }
 ```
+- `range` is inclusive; `recipes` lists each planned recipe once, in plan order. Note-only slots ("leftovers") add nothing.
+- An `amount` that isn't a number (`some`, a range like `2-3`) has `quantity: null` and a `quantity_text`, listed as written. An ingredient the recipes mention without an amount has `amounts: []`.
+- `excluded_staples` names only the staples these recipes use. With `include_staples`, staples are listed with `"staple": true` instead.
+- `unmatched` items keep the name as written (lowercased); add them to the list as-is.
+
 See §8 for the aggregation algorithm.
 
 ### 7.9 `log_cooked`
@@ -575,11 +580,11 @@ See §8 for the aggregation algorithm.
 Phase 0 deliberately avoids unit conversion. Algorithm for `get_plan_ingredients`:
 
 1. Load plan entries in range with a recipe.
-2. For each, load `recipe_ingredient` rows and scale by `effective_servings / recipe.servings`, where `effective_servings = entry.servings ?? household.default_servings`.
+2. For each, load `recipe_ingredient` rows and scale by `effective_servings / recipe.servings`, where `effective_servings = entry.servings ?? household.default_servings`. Within one recipe, amounts of the same ingredient and unit add up before scaling, then round as `get_recipe` does (§7.4), so each recipe contributes what its scaled page shows. Fixed amounts (`=`) never scale.
 3. Group key:
    - Matched: `(ingredient_id, unit)` where `unit` is the normalized unit token (`tbsp`, `tsp`, `cup`, `lb`, `oz`, `g`, `kg`, `ml`, `l`, `clove`, or `NULL` for counts).
-   - Unmatched: `(lower(raw_name), unit)` → goes to `unmatched`.
-4. Sum numeric quantities within a group. Non-numeric quantities are kept as separate `amounts` entries with `quantity_text`.
+   - Unmatched: `(normalized_name, unit)` (lowercase, accents folded, singular) → goes to `unmatched`.
+4. Sum numeric quantities within a group. Non-numeric quantities (text and ranges) are kept as separate `amounts` entries with `quantity_text`, unscaled, each distinct text once.
 5. Multiple groups for the same ingredient with different units are listed as multiple `amounts` on one item (e.g. `[{2, "tbsp"}, {0.5, "cup"}]`). **Phase 1 converts these.**
 6. Drop staples unless `include_staples`.
 7. Group items by `ingredient.aisle` (`NULL` → `"other"`); stable aisle order from config (`produce, meat, seafood, dairy, bakery, pantry, spices, frozen, other`).
@@ -763,6 +768,7 @@ CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, build Docker 
 ## 18. Observability
 
 - `tracing` JSON logs: request id, member id (not token), tool name, latency, `isError`.
+- `get_plan_ingredients` also logs its item and unmatched counts, for the unmatched-ingredient rate (§20).
 - Log every tool call's name + argument *keys* (not values) for debugging agent behavior.
 - `cookfile stats` CLI: recipes, unmatched ingredient count, tool call counts (from a small `tool_call_log` table, optional, 30-day retention).
 
@@ -772,7 +778,7 @@ CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, build Docker 
 - [x] **M1 — Skeleton** (½ weekend): Cargo project (`license = "MIT OR Apache-2.0"`), CI workflow, config, axum `/healthz`, sqlx migrations, CLI `household`/`user` commands, token auth extractor, Dockerfile.
 - [x] **M2 — Recipes core** (1 weekend): Cooklang parse + metadata, ingredient seed + normalization, save transaction, FTS, scaling. Tools 3, 4, 5. Unit tests.
 - [x] **M3 — Household, plan, history** (½ weekend): tools 1, 2, 6, 7, 9, 10. Rule conflicts. Date resolution.
-- [ ] **M4 — Aggregation** (¼ weekend): tool 8 + tests.
+- [x] **M4 — Aggregation** (¼ weekend): tool 8 + tests.
 - [ ] **M5 — Web + deploy** (½ weekend): `/`, `/r/{slug}`, login, CSS; deploy with TLS + Litestream; restore drill.
 - [ ] **M6 — Migrate + skill** (¼ weekend): import Google Docs recipes, set rules/staples, update skill, first real planning session.
 - [ ] **M7 — Dogfood** (2 weeks): use it for real; keep a running notes file.
