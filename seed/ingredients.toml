@@ -1,0 +1,1714 @@
+# Canonical ingredients (spec §8). Loaded automatically by `cookfile serve` and
+# `cookfile migrate`; re-applying is safe.
+#
+# Each entry:
+#   name    canonical name: lowercase, singular, what you'd write on a shopping list
+#   aisle   produce | meat | seafood | dairy | bakery | pantry | spices | frozen | other
+#   aliases other names a recipe might use for the same shopping item
+#
+# Names and aliases are normalized the same way recipe ingredients are:
+# lowercase, accents folded, hyphens as spaces, last word singularized
+# ("tomatoes" -> "tomato"). Plurals therefore don't need aliases, except
+# irregular ones ("bay leaves"). Leading words like "fresh", "large", "boneless",
+# and "chopped" are stripped when the full name has no match, so aliases only
+# need them when they change the item ("fresh mozzarella").
+#
+# First draft generated with an LLM; review by hand. Keep entries grouped by aisle.
+
+# ---------------------------------------------------------------- produce
+
+[[ingredient]]
+name = "acorn squash"
+aisle = "produce"
+
+[[ingredient]]
+name = "apple"
+aisle = "produce"
+aliases = ["granny smith apple", "honeycrisp apple", "gala apple", "fuji apple"]
+
+[[ingredient]]
+name = "arugula"
+aisle = "produce"
+aliases = ["rocket", "baby arugula"]
+
+[[ingredient]]
+name = "asparagus"
+aisle = "produce"
+aliases = ["asparagus spear"]
+
+[[ingredient]]
+name = "avocado"
+aisle = "produce"
+aliases = ["hass avocado"]
+
+[[ingredient]]
+name = "banana"
+aisle = "produce"
+
+[[ingredient]]
+name = "basil"
+aisle = "produce"
+aliases = ["basil leaf", "basil leaves", "thai basil", "sweet basil"]
+
+[[ingredient]]
+name = "bean sprout"
+aisle = "produce"
+aliases = ["mung bean sprout"]
+
+[[ingredient]]
+name = "beet"
+aisle = "produce"
+aliases = ["beetroot"]
+
+[[ingredient]]
+name = "bell pepper"
+aisle = "produce"
+aliases = ["red bell pepper", "green bell pepper", "yellow bell pepper", "orange bell pepper", "sweet pepper", "capsicum"]
+
+[[ingredient]]
+name = "blackberry"
+aisle = "produce"
+
+[[ingredient]]
+name = "blueberry"
+aisle = "produce"
+
+[[ingredient]]
+name = "bok choy"
+aisle = "produce"
+aliases = ["baby bok choy", "pak choi"]
+
+[[ingredient]]
+name = "broccoli"
+aisle = "produce"
+aliases = ["broccoli floret", "broccoli crown", "head of broccoli"]
+
+[[ingredient]]
+name = "broccolini"
+aisle = "produce"
+
+[[ingredient]]
+name = "brussels sprout"
+aisle = "produce"
+
+[[ingredient]]
+name = "butternut squash"
+aisle = "produce"
+
+[[ingredient]]
+name = "cabbage"
+aisle = "produce"
+aliases = ["green cabbage"]
+
+[[ingredient]]
+name = "red cabbage"
+aisle = "produce"
+aliases = ["purple cabbage"]
+
+[[ingredient]]
+name = "napa cabbage"
+aisle = "produce"
+aliases = ["chinese cabbage"]
+
+[[ingredient]]
+name = "carrot"
+aisle = "produce"
+aliases = ["baby carrot", "shredded carrot"]
+
+[[ingredient]]
+name = "cauliflower"
+aisle = "produce"
+aliases = ["cauliflower floret", "head of cauliflower"]
+
+[[ingredient]]
+name = "celery"
+aisle = "produce"
+aliases = ["celery stalk", "celery rib", "celery stick"]
+
+[[ingredient]]
+name = "cherry"
+aisle = "produce"
+aliases = ["cherries"]
+
+[[ingredient]]
+name = "cherry tomato"
+aisle = "produce"
+aliases = ["grape tomato"]
+
+[[ingredient]]
+name = "chive"
+aisle = "produce"
+aliases = ["chives"]
+
+[[ingredient]]
+name = "cilantro"
+aisle = "produce"
+aliases = ["coriander leaf", "coriander leaves", "fresh coriander", "cilantro leaves"]
+
+[[ingredient]]
+name = "collard green"
+aisle = "produce"
+aliases = ["collard", "collards"]
+
+[[ingredient]]
+name = "corn"
+aisle = "produce"
+aliases = ["corn on the cob", "ear of corn", "sweet corn"]
+
+[[ingredient]]
+name = "cucumber"
+aisle = "produce"
+aliases = ["english cucumber", "persian cucumber"]
+
+[[ingredient]]
+name = "dill"
+aisle = "produce"
+aliases = ["dill weed", "fresh dill"]
+
+[[ingredient]]
+name = "eggplant"
+aisle = "produce"
+aliases = ["aubergine", "japanese eggplant"]
+
+[[ingredient]]
+name = "fennel"
+aisle = "produce"
+aliases = ["fennel bulb"]
+
+[[ingredient]]
+name = "garlic"
+aisle = "produce"
+aliases = ["garlic clove", "head of garlic", "garlic bulb"]
+
+[[ingredient]]
+name = "ginger"
+aisle = "produce"
+aliases = ["fresh ginger", "ginger root", "gingerroot"]
+
+[[ingredient]]
+name = "grape"
+aisle = "produce"
+aliases = ["red grape", "green grape"]
+
+[[ingredient]]
+name = "green bean"
+aisle = "produce"
+aliases = ["string bean", "haricot vert", "haricots verts"]
+
+[[ingredient]]
+name = "green onion"
+aisle = "produce"
+aliases = ["scallion", "spring onion"]
+
+[[ingredient]]
+name = "jalapeno"
+aisle = "produce"
+aliases = ["jalapeno pepper"]
+
+[[ingredient]]
+name = "kale"
+aisle = "produce"
+aliases = ["lacinato kale", "tuscan kale", "curly kale", "baby kale"]
+
+[[ingredient]]
+name = "leek"
+aisle = "produce"
+
+[[ingredient]]
+name = "lemon"
+aisle = "produce"
+aliases = ["lemon juice", "lemon zest", "juice of lemon", "zest of lemon"]
+
+[[ingredient]]
+name = "lemongrass"
+aisle = "produce"
+aliases = ["lemongrass stalk", "lemon grass"]
+
+[[ingredient]]
+name = "lettuce"
+aisle = "produce"
+aliases = ["iceberg lettuce", "butter lettuce", "bibb lettuce", "green leaf lettuce", "red leaf lettuce"]
+
+[[ingredient]]
+name = "romaine"
+aisle = "produce"
+aliases = ["romaine lettuce", "romaine heart"]
+
+[[ingredient]]
+name = "lime"
+aisle = "produce"
+aliases = ["lime juice", "lime zest", "juice of lime", "zest of lime"]
+
+[[ingredient]]
+name = "mango"
+aisle = "produce"
+
+[[ingredient]]
+name = "mint"
+aisle = "produce"
+aliases = ["mint leaf", "mint leaves", "fresh mint"]
+
+[[ingredient]]
+name = "mixed greens"
+aisle = "produce"
+aliases = ["salad greens", "spring mix", "mesclun"]
+
+[[ingredient]]
+name = "mushroom"
+aisle = "produce"
+aliases = ["white mushroom", "button mushroom"]
+
+[[ingredient]]
+name = "cremini mushroom"
+aisle = "produce"
+aliases = ["baby bella mushroom", "crimini mushroom", "brown mushroom"]
+
+[[ingredient]]
+name = "portobello mushroom"
+aisle = "produce"
+aliases = ["portabella mushroom", "portobello"]
+
+[[ingredient]]
+name = "shiitake mushroom"
+aisle = "produce"
+aliases = ["shiitake"]
+
+[[ingredient]]
+name = "yellow onion"
+aisle = "produce"
+aliases = ["onion", "brown onion", "spanish onion", "sweet onion", "vidalia onion"]
+
+[[ingredient]]
+name = "red onion"
+aisle = "produce"
+aliases = ["purple onion"]
+
+[[ingredient]]
+name = "white onion"
+aisle = "produce"
+
+[[ingredient]]
+name = "orange"
+aisle = "produce"
+aliases = ["orange zest", "navel orange"]
+
+[[ingredient]]
+name = "fresh oregano"
+aisle = "produce"
+
+[[ingredient]]
+name = "parsley"
+aisle = "produce"
+aliases = ["flat leaf parsley", "italian parsley", "curly parsley", "fresh parsley"]
+
+[[ingredient]]
+name = "parsnip"
+aisle = "produce"
+
+[[ingredient]]
+name = "peach"
+aisle = "produce"
+
+[[ingredient]]
+name = "pear"
+aisle = "produce"
+
+[[ingredient]]
+name = "pineapple"
+aisle = "produce"
+
+[[ingredient]]
+name = "poblano pepper"
+aisle = "produce"
+aliases = ["poblano", "poblano chile"]
+
+[[ingredient]]
+name = "russet potato"
+aisle = "produce"
+aliases = ["potato", "baking potato", "idaho potato"]
+
+[[ingredient]]
+name = "red potato"
+aisle = "produce"
+aliases = ["baby red potato", "new potato"]
+
+[[ingredient]]
+name = "yukon gold potato"
+aisle = "produce"
+aliases = ["yukon potato", "gold potato"]
+
+[[ingredient]]
+name = "sweet potato"
+aisle = "produce"
+aliases = ["yam"]
+
+[[ingredient]]
+name = "radish"
+aisle = "produce"
+
+[[ingredient]]
+name = "raspberry"
+aisle = "produce"
+
+[[ingredient]]
+name = "fresh rosemary"
+aisle = "produce"
+aliases = ["rosemary sprig"]
+
+[[ingredient]]
+name = "fresh sage"
+aisle = "produce"
+aliases = ["sage leaf", "sage leaves"]
+
+[[ingredient]]
+name = "serrano pepper"
+aisle = "produce"
+aliases = ["serrano", "serrano chile"]
+
+[[ingredient]]
+name = "shallot"
+aisle = "produce"
+
+[[ingredient]]
+name = "snap pea"
+aisle = "produce"
+aliases = ["sugar snap pea", "snow pea"]
+
+[[ingredient]]
+name = "spaghetti squash"
+aisle = "produce"
+
+[[ingredient]]
+name = "spinach"
+aisle = "produce"
+aliases = ["baby spinach", "spinach leaves"]
+
+[[ingredient]]
+name = "strawberry"
+aisle = "produce"
+
+[[ingredient]]
+name = "swiss chard"
+aisle = "produce"
+aliases = ["chard", "rainbow chard"]
+
+[[ingredient]]
+name = "thai chili"
+aisle = "produce"
+aliases = ["birds eye chili", "red chili", "fresh chili", "chilies", "chillies"]
+
+[[ingredient]]
+name = "fresh thyme"
+aisle = "produce"
+aliases = ["thyme sprig"]
+
+[[ingredient]]
+name = "tofu"
+aisle = "produce"
+aliases = ["firm tofu", "extra firm tofu", "silken tofu"]
+
+[[ingredient]]
+name = "tomatillo"
+aisle = "produce"
+
+[[ingredient]]
+name = "tomato"
+aisle = "produce"
+aliases = ["roma tomato", "plum tomato", "vine tomato", "beefsteak tomato", "heirloom tomato"]
+
+[[ingredient]]
+name = "turnip"
+aisle = "produce"
+
+[[ingredient]]
+name = "watermelon"
+aisle = "produce"
+
+[[ingredient]]
+name = "yellow squash"
+aisle = "produce"
+aliases = ["summer squash"]
+
+[[ingredient]]
+name = "zucchini"
+aisle = "produce"
+aliases = ["courgette"]
+
+# ---------------------------------------------------------------- meat
+
+[[ingredient]]
+name = "bacon"
+aisle = "meat"
+aliases = ["bacon slice", "thick cut bacon"]
+
+[[ingredient]]
+name = "beef chuck roast"
+aisle = "meat"
+aliases = ["chuck roast", "beef chuck", "pot roast"]
+
+[[ingredient]]
+name = "beef stew meat"
+aisle = "meat"
+aliases = ["stew meat", "stewing beef"]
+
+[[ingredient]]
+name = "brisket"
+aisle = "meat"
+aliases = ["beef brisket"]
+
+[[ingredient]]
+name = "chicken breast"
+aisle = "meat"
+aliases = ["chicken breast half", "chicken cutlet"]
+
+[[ingredient]]
+name = "chicken thigh"
+aisle = "meat"
+aliases = ["bone in chicken thigh", "skin on chicken thigh"]
+
+[[ingredient]]
+name = "chicken drumstick"
+aisle = "meat"
+aliases = ["drumstick", "chicken leg"]
+
+[[ingredient]]
+name = "chicken wing"
+aisle = "meat"
+
+[[ingredient]]
+name = "whole chicken"
+aisle = "meat"
+aliases = ["chicken", "roasting chicken"]
+
+[[ingredient]]
+name = "chorizo"
+aisle = "meat"
+aliases = ["mexican chorizo", "spanish chorizo"]
+
+[[ingredient]]
+name = "flank steak"
+aisle = "meat"
+
+[[ingredient]]
+name = "ground beef"
+aisle = "meat"
+aliases = ["lean ground beef", "minced beef", "beef mince", "hamburger meat"]
+
+[[ingredient]]
+name = "ground chicken"
+aisle = "meat"
+
+[[ingredient]]
+name = "ground lamb"
+aisle = "meat"
+
+[[ingredient]]
+name = "ground pork"
+aisle = "meat"
+aliases = ["pork mince", "minced pork"]
+
+[[ingredient]]
+name = "ground turkey"
+aisle = "meat"
+aliases = ["lean ground turkey"]
+
+[[ingredient]]
+name = "ham"
+aisle = "meat"
+aliases = ["deli ham", "cooked ham", "ham steak"]
+
+[[ingredient]]
+name = "italian sausage"
+aisle = "meat"
+aliases = ["sweet italian sausage", "hot italian sausage", "mild italian sausage"]
+
+[[ingredient]]
+name = "smoked sausage"
+aisle = "meat"
+aliases = ["kielbasa", "andouille sausage", "andouille"]
+
+[[ingredient]]
+name = "lamb chop"
+aisle = "meat"
+
+[[ingredient]]
+name = "pancetta"
+aisle = "meat"
+
+[[ingredient]]
+name = "pepperoni"
+aisle = "meat"
+
+[[ingredient]]
+name = "pork chop"
+aisle = "meat"
+aliases = ["bone in pork chop"]
+
+[[ingredient]]
+name = "pork loin"
+aisle = "meat"
+aliases = ["pork loin roast"]
+
+[[ingredient]]
+name = "pork shoulder"
+aisle = "meat"
+aliases = ["pork butt", "boston butt"]
+
+[[ingredient]]
+name = "pork tenderloin"
+aisle = "meat"
+
+[[ingredient]]
+name = "prosciutto"
+aisle = "meat"
+
+[[ingredient]]
+name = "ribeye steak"
+aisle = "meat"
+aliases = ["ribeye", "rib eye steak"]
+
+[[ingredient]]
+name = "short rib"
+aisle = "meat"
+aliases = ["beef short rib"]
+
+[[ingredient]]
+name = "sirloin steak"
+aisle = "meat"
+aliases = ["top sirloin", "sirloin"]
+
+[[ingredient]]
+name = "skirt steak"
+aisle = "meat"
+
+[[ingredient]]
+name = "turkey breast"
+aisle = "meat"
+aliases = ["deli turkey", "sliced turkey"]
+
+# ---------------------------------------------------------------- seafood
+
+[[ingredient]]
+name = "clam"
+aisle = "seafood"
+aliases = ["littleneck clam"]
+
+[[ingredient]]
+name = "cod"
+aisle = "seafood"
+aliases = ["cod fillet", "white fish", "white fish fillet"]
+
+[[ingredient]]
+name = "crab meat"
+aisle = "seafood"
+aliases = ["lump crab meat", "crabmeat"]
+
+[[ingredient]]
+name = "halibut"
+aisle = "seafood"
+aliases = ["halibut fillet"]
+
+[[ingredient]]
+name = "mahi mahi"
+aisle = "seafood"
+aliases = ["mahi mahi fillet"]
+
+[[ingredient]]
+name = "mussel"
+aisle = "seafood"
+
+[[ingredient]]
+name = "salmon"
+aisle = "seafood"
+aliases = ["salmon fillet", "salmon filet", "skin on salmon fillet"]
+
+[[ingredient]]
+name = "scallop"
+aisle = "seafood"
+aliases = ["sea scallop", "bay scallop"]
+
+[[ingredient]]
+name = "shrimp"
+aisle = "seafood"
+aliases = ["prawn", "jumbo shrimp", "raw shrimp", "peeled shrimp", "frozen shrimp"]
+
+[[ingredient]]
+name = "tilapia"
+aisle = "seafood"
+aliases = ["tilapia fillet"]
+
+[[ingredient]]
+name = "trout"
+aisle = "seafood"
+aliases = ["trout fillet", "rainbow trout"]
+
+[[ingredient]]
+name = "tuna steak"
+aisle = "seafood"
+aliases = ["ahi tuna", "sushi grade tuna"]
+
+# ---------------------------------------------------------------- dairy
+
+[[ingredient]]
+name = "almond milk"
+aisle = "dairy"
+aliases = ["unsweetened almond milk"]
+
+[[ingredient]]
+name = "blue cheese"
+aisle = "dairy"
+aliases = ["gorgonzola", "crumbled blue cheese"]
+
+[[ingredient]]
+name = "butter"
+aisle = "dairy"
+aliases = ["unsalted butter", "salted butter"]
+
+[[ingredient]]
+name = "buttermilk"
+aisle = "dairy"
+
+[[ingredient]]
+name = "cheddar cheese"
+aisle = "dairy"
+aliases = ["cheddar", "sharp cheddar", "sharp cheddar cheese", "shredded cheddar", "mild cheddar", "shredded cheddar cheese"]
+
+[[ingredient]]
+name = "cotija cheese"
+aisle = "dairy"
+aliases = ["cotija"]
+
+[[ingredient]]
+name = "cottage cheese"
+aisle = "dairy"
+
+[[ingredient]]
+name = "cream cheese"
+aisle = "dairy"
+
+[[ingredient]]
+name = "creme fraiche"
+aisle = "dairy"
+
+[[ingredient]]
+name = "egg"
+aisle = "dairy"
+aliases = ["egg yolk", "egg white", "eggs"]
+
+[[ingredient]]
+name = "feta cheese"
+aisle = "dairy"
+aliases = ["feta", "crumbled feta"]
+
+[[ingredient]]
+name = "goat cheese"
+aisle = "dairy"
+aliases = ["chevre"]
+
+[[ingredient]]
+name = "greek yogurt"
+aisle = "dairy"
+aliases = ["plain greek yogurt"]
+
+[[ingredient]]
+name = "gruyere cheese"
+aisle = "dairy"
+aliases = ["gruyere"]
+
+[[ingredient]]
+name = "half and half"
+aisle = "dairy"
+
+[[ingredient]]
+name = "heavy cream"
+aisle = "dairy"
+aliases = ["heavy whipping cream", "whipping cream", "double cream"]
+
+[[ingredient]]
+name = "mascarpone"
+aisle = "dairy"
+
+[[ingredient]]
+name = "milk"
+aisle = "dairy"
+aliases = ["whole milk", "2% milk", "skim milk"]
+
+[[ingredient]]
+name = "monterey jack cheese"
+aisle = "dairy"
+aliases = ["monterey jack", "jack cheese", "pepper jack", "pepper jack cheese"]
+
+[[ingredient]]
+name = "mozzarella cheese"
+aisle = "dairy"
+aliases = ["mozzarella", "shredded mozzarella", "low moisture mozzarella", "part skim mozzarella"]
+
+[[ingredient]]
+name = "fresh mozzarella"
+aisle = "dairy"
+aliases = ["mozzarella ball", "bocconcini", "burrata"]
+
+[[ingredient]]
+name = "oat milk"
+aisle = "dairy"
+
+[[ingredient]]
+name = "parmesan cheese"
+aisle = "dairy"
+aliases = ["parmesan", "parmigiano reggiano", "grated parmesan", "parm", "grana padano"]
+
+[[ingredient]]
+name = "pecorino romano"
+aisle = "dairy"
+aliases = ["pecorino", "romano cheese"]
+
+[[ingredient]]
+name = "provolone cheese"
+aisle = "dairy"
+aliases = ["provolone"]
+
+[[ingredient]]
+name = "queso fresco"
+aisle = "dairy"
+
+[[ingredient]]
+name = "ricotta cheese"
+aisle = "dairy"
+aliases = ["ricotta", "whole milk ricotta"]
+
+[[ingredient]]
+name = "sour cream"
+aisle = "dairy"
+
+[[ingredient]]
+name = "swiss cheese"
+aisle = "dairy"
+aliases = ["emmental"]
+
+[[ingredient]]
+name = "yogurt"
+aisle = "dairy"
+aliases = ["plain yogurt", "whole milk yogurt"]
+
+[[ingredient]]
+name = "refrigerated pie crust"
+aisle = "dairy"
+aliases = ["pie crust", "pie dough"]
+
+# ---------------------------------------------------------------- bakery
+
+[[ingredient]]
+name = "bagel"
+aisle = "bakery"
+
+[[ingredient]]
+name = "baguette"
+aisle = "bakery"
+aliases = ["french bread"]
+
+[[ingredient]]
+name = "bread"
+aisle = "bakery"
+aliases = ["sandwich bread", "white bread", "whole wheat bread", "bread slice", "slice of bread"]
+
+[[ingredient]]
+name = "brioche bun"
+aisle = "bakery"
+aliases = ["brioche"]
+
+[[ingredient]]
+name = "ciabatta"
+aisle = "bakery"
+aliases = ["ciabatta roll", "ciabatta bread"]
+
+[[ingredient]]
+name = "corn tortilla"
+aisle = "bakery"
+
+[[ingredient]]
+name = "english muffin"
+aisle = "bakery"
+
+[[ingredient]]
+name = "flour tortilla"
+aisle = "bakery"
+aliases = ["tortilla", "burrito tortilla", "large flour tortilla"]
+
+[[ingredient]]
+name = "hamburger bun"
+aisle = "bakery"
+aliases = ["burger bun", "bun"]
+
+[[ingredient]]
+name = "hot dog bun"
+aisle = "bakery"
+
+[[ingredient]]
+name = "naan"
+aisle = "bakery"
+aliases = ["naan bread"]
+
+[[ingredient]]
+name = "pita"
+aisle = "bakery"
+aliases = ["pita bread"]
+
+[[ingredient]]
+name = "sourdough bread"
+aisle = "bakery"
+aliases = ["sourdough", "crusty bread", "country bread"]
+
+# ---------------------------------------------------------------- pantry
+
+[[ingredient]]
+name = "all purpose flour"
+aisle = "pantry"
+aliases = ["flour", "plain flour", "ap flour"]
+
+[[ingredient]]
+name = "almond"
+aisle = "pantry"
+aliases = ["sliced almond", "slivered almond", "raw almond"]
+
+[[ingredient]]
+name = "anchovy"
+aisle = "pantry"
+aliases = ["anchovies", "anchovy fillet", "anchovy paste"]
+
+[[ingredient]]
+name = "apple cider vinegar"
+aisle = "pantry"
+aliases = ["cider vinegar"]
+
+[[ingredient]]
+name = "arborio rice"
+aisle = "pantry"
+aliases = ["risotto rice"]
+
+[[ingredient]]
+name = "artichoke heart"
+aisle = "pantry"
+aliases = ["marinated artichoke heart", "canned artichoke heart"]
+
+[[ingredient]]
+name = "avocado oil"
+aisle = "pantry"
+
+[[ingredient]]
+name = "baking powder"
+aisle = "pantry"
+
+[[ingredient]]
+name = "baking soda"
+aisle = "pantry"
+aliases = ["bicarbonate of soda"]
+
+[[ingredient]]
+name = "balsamic vinegar"
+aisle = "pantry"
+
+[[ingredient]]
+name = "basmati rice"
+aisle = "pantry"
+
+[[ingredient]]
+name = "bbq sauce"
+aisle = "pantry"
+aliases = ["barbecue sauce"]
+
+[[ingredient]]
+name = "black bean"
+aisle = "pantry"
+aliases = ["canned black bean"]
+
+[[ingredient]]
+name = "bread flour"
+aisle = "pantry"
+
+[[ingredient]]
+name = "breadcrumbs"
+aisle = "pantry"
+aliases = ["bread crumbs", "italian breadcrumbs", "dried breadcrumbs"]
+
+[[ingredient]]
+name = "brown rice"
+aisle = "pantry"
+
+[[ingredient]]
+name = "brown sugar"
+aisle = "pantry"
+aliases = ["light brown sugar", "dark brown sugar", "packed brown sugar"]
+
+[[ingredient]]
+name = "cannellini bean"
+aisle = "pantry"
+aliases = ["white bean", "great northern bean", "navy bean"]
+
+[[ingredient]]
+name = "caper"
+aisle = "pantry"
+
+[[ingredient]]
+name = "cashew"
+aisle = "pantry"
+aliases = ["raw cashew", "roasted cashew"]
+
+[[ingredient]]
+name = "chicken broth"
+aisle = "pantry"
+aliases = ["chicken stock", "low sodium chicken broth", "chicken bone broth"]
+
+[[ingredient]]
+name = "beef broth"
+aisle = "pantry"
+aliases = ["beef stock", "low sodium beef broth"]
+
+[[ingredient]]
+name = "vegetable broth"
+aisle = "pantry"
+aliases = ["vegetable stock", "veggie broth"]
+
+[[ingredient]]
+name = "bouillon"
+aisle = "pantry"
+aliases = ["bouillon cube", "chicken bouillon", "better than bouillon", "stock cube"]
+
+[[ingredient]]
+name = "chickpea"
+aisle = "pantry"
+aliases = ["garbanzo bean", "canned chickpea"]
+
+[[ingredient]]
+name = "chipotle in adobo"
+aisle = "pantry"
+aliases = ["chipotle pepper in adobo", "chipotle peppers in adobo sauce", "chipotle chile in adobo", "adobo sauce"]
+
+[[ingredient]]
+name = "chocolate chip"
+aisle = "pantry"
+aliases = ["semisweet chocolate chip", "chocolate chunk"]
+
+[[ingredient]]
+name = "cocoa powder"
+aisle = "pantry"
+aliases = ["unsweetened cocoa powder", "cocoa"]
+
+[[ingredient]]
+name = "coconut milk"
+aisle = "pantry"
+aliases = ["full fat coconut milk", "light coconut milk", "canned coconut milk", "coconut cream"]
+
+[[ingredient]]
+name = "coconut oil"
+aisle = "pantry"
+
+[[ingredient]]
+name = "cooking spray"
+aisle = "pantry"
+aliases = ["nonstick cooking spray", "nonstick spray"]
+
+[[ingredient]]
+name = "cornmeal"
+aisle = "pantry"
+aliases = ["polenta", "yellow cornmeal"]
+
+[[ingredient]]
+name = "cornstarch"
+aisle = "pantry"
+aliases = ["corn starch", "cornflour"]
+
+[[ingredient]]
+name = "couscous"
+aisle = "pantry"
+aliases = ["pearl couscous", "israeli couscous"]
+
+[[ingredient]]
+name = "crushed tomato"
+aisle = "pantry"
+aliases = ["canned crushed tomato"]
+
+[[ingredient]]
+name = "diced tomato"
+aisle = "pantry"
+aliases = ["canned diced tomato", "fire roasted diced tomato", "canned tomato"]
+
+[[ingredient]]
+name = "dijon mustard"
+aisle = "pantry"
+aliases = ["dijon"]
+
+[[ingredient]]
+name = "dried cranberry"
+aisle = "pantry"
+aliases = ["craisin"]
+
+[[ingredient]]
+name = "egg noodle"
+aisle = "pantry"
+aliases = ["wide egg noodle"]
+
+[[ingredient]]
+name = "elbow macaroni"
+aisle = "pantry"
+aliases = ["macaroni", "elbow pasta"]
+
+[[ingredient]]
+name = "evaporated milk"
+aisle = "pantry"
+
+[[ingredient]]
+name = "fettuccine"
+aisle = "pantry"
+
+[[ingredient]]
+name = "fish sauce"
+aisle = "pantry"
+
+[[ingredient]]
+name = "fusilli"
+aisle = "pantry"
+aliases = ["rotini"]
+
+[[ingredient]]
+name = "gochujang"
+aisle = "pantry"
+
+[[ingredient]]
+name = "green chile"
+aisle = "pantry"
+aliases = ["diced green chile", "canned green chile", "green chiles", "diced green chiles"]
+
+[[ingredient]]
+name = "hoisin sauce"
+aisle = "pantry"
+aliases = ["hoisin"]
+
+[[ingredient]]
+name = "honey"
+aisle = "pantry"
+
+[[ingredient]]
+name = "hot sauce"
+aisle = "pantry"
+aliases = ["tabasco", "franks red hot", "cholula"]
+
+[[ingredient]]
+name = "jasmine rice"
+aisle = "pantry"
+
+[[ingredient]]
+name = "kalamata olive"
+aisle = "pantry"
+aliases = ["olive", "black olive", "green olive", "castelvetrano olive"]
+
+[[ingredient]]
+name = "ketchup"
+aisle = "pantry"
+
+[[ingredient]]
+name = "kidney bean"
+aisle = "pantry"
+aliases = ["red kidney bean"]
+
+[[ingredient]]
+name = "lasagna noodle"
+aisle = "pantry"
+aliases = ["lasagna sheet", "no boil lasagna noodle"]
+
+[[ingredient]]
+name = "lentil"
+aisle = "pantry"
+aliases = ["green lentil", "brown lentil", "french lentil"]
+
+[[ingredient]]
+name = "red lentil"
+aisle = "pantry"
+aliases = ["split red lentil"]
+
+[[ingredient]]
+name = "linguine"
+aisle = "pantry"
+
+[[ingredient]]
+name = "maple syrup"
+aisle = "pantry"
+aliases = ["pure maple syrup"]
+
+[[ingredient]]
+name = "marinara sauce"
+aisle = "pantry"
+aliases = ["marinara", "pasta sauce", "jarred marinara"]
+
+[[ingredient]]
+name = "mayonnaise"
+aisle = "pantry"
+aliases = ["mayo"]
+
+[[ingredient]]
+name = "mirin"
+aisle = "pantry"
+
+[[ingredient]]
+name = "miso paste"
+aisle = "pantry"
+aliases = ["miso", "white miso", "red miso"]
+
+[[ingredient]]
+name = "molasses"
+aisle = "pantry"
+
+[[ingredient]]
+name = "olive oil"
+aisle = "pantry"
+aliases = ["extra virgin olive oil", "evoo", "light olive oil"]
+
+[[ingredient]]
+name = "orzo"
+aisle = "pantry"
+
+[[ingredient]]
+name = "oyster sauce"
+aisle = "pantry"
+
+[[ingredient]]
+name = "panko"
+aisle = "pantry"
+aliases = ["panko breadcrumbs", "panko bread crumbs"]
+
+[[ingredient]]
+name = "pasta"
+aisle = "pantry"
+aliases = ["short pasta", "dried pasta"]
+
+[[ingredient]]
+name = "peanut"
+aisle = "pantry"
+aliases = ["roasted peanut"]
+
+[[ingredient]]
+name = "peanut butter"
+aisle = "pantry"
+aliases = ["creamy peanut butter", "natural peanut butter"]
+
+[[ingredient]]
+name = "pecan"
+aisle = "pantry"
+
+[[ingredient]]
+name = "penne"
+aisle = "pantry"
+aliases = ["penne pasta", "penne rigate"]
+
+[[ingredient]]
+name = "pesto"
+aisle = "pantry"
+aliases = ["basil pesto"]
+
+[[ingredient]]
+name = "pickle"
+aisle = "pantry"
+aliases = ["dill pickle"]
+
+[[ingredient]]
+name = "pine nut"
+aisle = "pantry"
+
+[[ingredient]]
+name = "pinto bean"
+aisle = "pantry"
+
+[[ingredient]]
+name = "powdered sugar"
+aisle = "pantry"
+aliases = ["confectioners sugar", "icing sugar"]
+
+[[ingredient]]
+name = "quinoa"
+aisle = "pantry"
+
+[[ingredient]]
+name = "raisin"
+aisle = "pantry"
+
+[[ingredient]]
+name = "ramen noodle"
+aisle = "pantry"
+aliases = ["ramen"]
+
+[[ingredient]]
+name = "red curry paste"
+aisle = "pantry"
+aliases = ["thai red curry paste", "curry paste"]
+
+[[ingredient]]
+name = "green curry paste"
+aisle = "pantry"
+aliases = ["thai green curry paste"]
+
+[[ingredient]]
+name = "red wine vinegar"
+aisle = "pantry"
+
+[[ingredient]]
+name = "refried bean"
+aisle = "pantry"
+
+[[ingredient]]
+name = "rice"
+aisle = "pantry"
+aliases = ["white rice", "long grain rice", "long grain white rice", "cooked rice"]
+
+[[ingredient]]
+name = "rice noodle"
+aisle = "pantry"
+aliases = ["rice stick noodle", "pad thai noodle", "vermicelli"]
+
+[[ingredient]]
+name = "rice vinegar"
+aisle = "pantry"
+aliases = ["rice wine vinegar", "seasoned rice vinegar"]
+
+[[ingredient]]
+name = "rigatoni"
+aisle = "pantry"
+
+[[ingredient]]
+name = "roasted red pepper"
+aisle = "pantry"
+aliases = ["jarred roasted red pepper"]
+
+[[ingredient]]
+name = "rolled oat"
+aisle = "pantry"
+aliases = ["old fashioned oat", "oat", "oatmeal", "quick oat"]
+
+[[ingredient]]
+name = "salsa"
+aisle = "pantry"
+aliases = ["salsa verde", "jarred salsa"]
+
+[[ingredient]]
+name = "sesame oil"
+aisle = "pantry"
+aliases = ["toasted sesame oil"]
+
+[[ingredient]]
+name = "sesame seed"
+aisle = "pantry"
+aliases = ["toasted sesame seed", "white sesame seed", "black sesame seed"]
+
+[[ingredient]]
+name = "shaoxing wine"
+aisle = "pantry"
+aliases = ["rice wine", "chinese cooking wine"]
+
+[[ingredient]]
+name = "soba noodle"
+aisle = "pantry"
+aliases = ["soba"]
+
+[[ingredient]]
+name = "soy sauce"
+aisle = "pantry"
+aliases = ["low sodium soy sauce", "tamari", "shoyu", "light soy sauce", "dark soy sauce"]
+
+[[ingredient]]
+name = "spaghetti"
+aisle = "pantry"
+aliases = ["spaghetti pasta", "thin spaghetti", "bucatini"]
+
+[[ingredient]]
+name = "sriracha"
+aisle = "pantry"
+
+[[ingredient]]
+name = "sugar"
+aisle = "pantry"
+aliases = ["granulated sugar", "white sugar", "cane sugar", "caster sugar"]
+
+[[ingredient]]
+name = "sun dried tomato"
+aisle = "pantry"
+aliases = ["oil packed sun dried tomato"]
+
+[[ingredient]]
+name = "sweetened condensed milk"
+aisle = "pantry"
+aliases = ["condensed milk"]
+
+[[ingredient]]
+name = "taco shell"
+aisle = "pantry"
+aliases = ["hard taco shell"]
+
+[[ingredient]]
+name = "tahini"
+aisle = "pantry"
+
+[[ingredient]]
+name = "tomato paste"
+aisle = "pantry"
+
+[[ingredient]]
+name = "tomato sauce"
+aisle = "pantry"
+aliases = ["canned tomato sauce"]
+
+[[ingredient]]
+name = "tortilla chip"
+aisle = "pantry"
+
+[[ingredient]]
+name = "canned tuna"
+aisle = "pantry"
+aliases = ["tuna", "tuna in water", "tuna in oil", "albacore tuna"]
+
+[[ingredient]]
+name = "udon noodle"
+aisle = "pantry"
+aliases = ["udon"]
+
+[[ingredient]]
+name = "vanilla extract"
+aisle = "pantry"
+aliases = ["vanilla", "pure vanilla extract"]
+
+[[ingredient]]
+name = "vegetable oil"
+aisle = "pantry"
+aliases = ["canola oil", "neutral oil", "grapeseed oil", "sunflower oil", "peanut oil"]
+
+[[ingredient]]
+name = "walnut"
+aisle = "pantry"
+
+[[ingredient]]
+name = "white vinegar"
+aisle = "pantry"
+aliases = ["distilled white vinegar"]
+
+[[ingredient]]
+name = "white wine vinegar"
+aisle = "pantry"
+aliases = ["champagne vinegar", "sherry vinegar"]
+
+[[ingredient]]
+name = "whole peeled tomato"
+aisle = "pantry"
+aliases = ["san marzano tomato", "canned whole tomato", "whole tomato"]
+
+[[ingredient]]
+name = "whole wheat flour"
+aisle = "pantry"
+
+[[ingredient]]
+name = "worcestershire sauce"
+aisle = "pantry"
+aliases = ["worcestershire"]
+
+[[ingredient]]
+name = "yeast"
+aisle = "pantry"
+aliases = ["active dry yeast", "instant yeast"]
+
+[[ingredient]]
+name = "yellow mustard"
+aisle = "pantry"
+aliases = ["mustard"]
+
+[[ingredient]]
+name = "whole grain mustard"
+aisle = "pantry"
+aliases = ["grainy mustard", "stone ground mustard"]
+
+# ---------------------------------------------------------------- spices
+
+[[ingredient]]
+name = "allspice"
+aisle = "spices"
+aliases = ["ground allspice"]
+
+[[ingredient]]
+name = "bay leaf"
+aisle = "spices"
+aliases = ["bay leaves", "dried bay leaf", "dried bay leaves"]
+
+[[ingredient]]
+name = "black pepper"
+aisle = "spices"
+aliases = ["ground black pepper", "freshly ground black pepper", "black peppercorn", "peppercorn", "cracked black pepper"]
+
+[[ingredient]]
+name = "cajun seasoning"
+aisle = "spices"
+aliases = ["creole seasoning"]
+
+[[ingredient]]
+name = "cardamom"
+aisle = "spices"
+aliases = ["ground cardamom", "cardamom pod"]
+
+[[ingredient]]
+name = "cayenne pepper"
+aisle = "spices"
+aliases = ["cayenne", "ground cayenne"]
+
+[[ingredient]]
+name = "chili powder"
+aisle = "spices"
+aliases = ["ancho chili powder", "chile powder"]
+
+[[ingredient]]
+name = "chipotle powder"
+aisle = "spices"
+aliases = ["chipotle chili powder", "ground chipotle"]
+
+[[ingredient]]
+name = "cinnamon"
+aisle = "spices"
+aliases = ["ground cinnamon"]
+
+[[ingredient]]
+name = "cinnamon stick"
+aisle = "spices"
+
+[[ingredient]]
+name = "ground cloves"
+aisle = "spices"
+aliases = ["whole cloves"]
+
+[[ingredient]]
+name = "coriander"
+aisle = "spices"
+aliases = ["ground coriander", "coriander seed"]
+
+[[ingredient]]
+name = "cumin"
+aisle = "spices"
+aliases = ["ground cumin"]
+
+[[ingredient]]
+name = "cumin seed"
+aisle = "spices"
+aliases = ["whole cumin"]
+
+[[ingredient]]
+name = "curry powder"
+aisle = "spices"
+aliases = ["madras curry powder"]
+
+[[ingredient]]
+name = "dried basil"
+aisle = "spices"
+
+[[ingredient]]
+name = "dried dill"
+aisle = "spices"
+
+[[ingredient]]
+name = "dried parsley"
+aisle = "spices"
+aliases = ["parsley flakes"]
+
+[[ingredient]]
+name = "dry mustard"
+aisle = "spices"
+aliases = ["mustard powder", "ground mustard"]
+
+[[ingredient]]
+name = "everything bagel seasoning"
+aisle = "spices"
+
+[[ingredient]]
+name = "fennel seed"
+aisle = "spices"
+
+[[ingredient]]
+name = "five spice powder"
+aisle = "spices"
+aliases = ["chinese five spice"]
+
+[[ingredient]]
+name = "garam masala"
+aisle = "spices"
+
+[[ingredient]]
+name = "garlic powder"
+aisle = "spices"
+aliases = ["granulated garlic"]
+
+[[ingredient]]
+name = "ground ginger"
+aisle = "spices"
+aliases = ["dried ginger"]
+
+[[ingredient]]
+name = "italian seasoning"
+aisle = "spices"
+aliases = ["herbes de provence", "dried italian herbs"]
+
+[[ingredient]]
+name = "mustard seed"
+aisle = "spices"
+aliases = ["yellow mustard seed", "brown mustard seed"]
+
+[[ingredient]]
+name = "nutmeg"
+aisle = "spices"
+aliases = ["ground nutmeg", "freshly grated nutmeg"]
+
+[[ingredient]]
+name = "old bay seasoning"
+aisle = "spices"
+aliases = ["old bay"]
+
+[[ingredient]]
+name = "onion powder"
+aisle = "spices"
+aliases = ["granulated onion"]
+
+[[ingredient]]
+name = "oregano"
+aisle = "spices"
+aliases = ["dried oregano", "mexican oregano"]
+
+[[ingredient]]
+name = "paprika"
+aisle = "spices"
+aliases = ["sweet paprika", "hungarian paprika"]
+
+[[ingredient]]
+name = "smoked paprika"
+aisle = "spices"
+aliases = ["pimenton", "spanish smoked paprika"]
+
+[[ingredient]]
+name = "red pepper flakes"
+aisle = "spices"
+aliases = ["crushed red pepper", "crushed red pepper flakes", "chili flakes", "red chili flakes", "chile flakes"]
+
+[[ingredient]]
+name = "rosemary"
+aisle = "spices"
+aliases = ["dried rosemary"]
+
+[[ingredient]]
+name = "saffron"
+aisle = "spices"
+aliases = ["saffron threads"]
+
+[[ingredient]]
+name = "sage"
+aisle = "spices"
+aliases = ["dried sage", "rubbed sage", "ground sage"]
+
+[[ingredient]]
+name = "salt"
+aisle = "spices"
+aliases = ["kosher salt", "sea salt", "table salt", "fine sea salt", "flaky sea salt", "flaky salt", "diamond crystal kosher salt", "morton kosher salt"]
+
+[[ingredient]]
+name = "star anise"
+aisle = "spices"
+
+[[ingredient]]
+name = "sumac"
+aisle = "spices"
+
+[[ingredient]]
+name = "taco seasoning"
+aisle = "spices"
+aliases = ["fajita seasoning"]
+
+[[ingredient]]
+name = "thyme"
+aisle = "spices"
+aliases = ["dried thyme", "ground thyme"]
+
+[[ingredient]]
+name = "turmeric"
+aisle = "spices"
+aliases = ["ground turmeric"]
+
+[[ingredient]]
+name = "white pepper"
+aisle = "spices"
+aliases = ["ground white pepper"]
+
+[[ingredient]]
+name = "zaatar"
+aisle = "spices"
+aliases = ["za atar"]
+
+# ---------------------------------------------------------------- frozen
+
+[[ingredient]]
+name = "edamame"
+aisle = "frozen"
+aliases = ["shelled edamame"]
+
+[[ingredient]]
+name = "frozen berries"
+aisle = "frozen"
+aliases = ["frozen mixed berries", "frozen blueberries", "frozen strawberries"]
+
+[[ingredient]]
+name = "frozen broccoli"
+aisle = "frozen"
+
+[[ingredient]]
+name = "frozen corn"
+aisle = "frozen"
+aliases = ["corn kernel", "frozen corn kernel"]
+
+[[ingredient]]
+name = "frozen mixed vegetables"
+aisle = "frozen"
+aliases = ["mixed vegetables", "frozen vegetables", "stir fry vegetables"]
+
+[[ingredient]]
+name = "frozen spinach"
+aisle = "frozen"
+aliases = ["chopped frozen spinach"]
+
+[[ingredient]]
+name = "hash brown"
+aisle = "frozen"
+aliases = ["frozen hash brown", "shredded hash brown"]
+
+[[ingredient]]
+name = "ice cream"
+aisle = "frozen"
+aliases = ["vanilla ice cream"]
+
+[[ingredient]]
+name = "pea"
+aisle = "frozen"
+aliases = ["frozen pea", "green pea", "sweet pea"]
+
+[[ingredient]]
+name = "puff pastry"
+aisle = "frozen"
+aliases = ["puff pastry sheet", "frozen puff pastry"]
+
+# ---------------------------------------------------------------- other
+
+[[ingredient]]
+name = "beer"
+aisle = "other"
+aliases = ["lager", "stout", "ale"]
+
+[[ingredient]]
+name = "red wine"
+aisle = "other"
+aliases = ["dry red wine"]
+
+[[ingredient]]
+name = "water"
+aisle = "other"
+aliases = ["cold water", "warm water", "hot water", "boiling water", "ice water"]
+
+[[ingredient]]
+name = "white wine"
+aisle = "other"
+aliases = ["dry white wine"]

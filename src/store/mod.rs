@@ -1,6 +1,8 @@
 //! SQLite storage: connection pool, migrations, and queries.
 
 mod household;
+mod ingredients;
+mod recipes;
 
 use std::path::Path;
 use std::str::FromStr;
@@ -11,6 +13,11 @@ use sqlx::migrate::Migrator;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 
 pub use household::{Household, Member, RevokeOutcome};
+pub use ingredients::SeedReport;
+pub use recipes::{
+    Candidate, IngredientRow, NewIngredient, RecipeRow, RecipeStats, RecipeWrite, SaveTarget,
+    Saved, SearchFilters,
+};
 
 /// Migrations embedded from `./migrations` at compile time.
 pub static MIGRATOR: Migrator = sqlx::migrate!("./migrations");

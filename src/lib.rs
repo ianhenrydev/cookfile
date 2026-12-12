@@ -5,6 +5,8 @@
 
 pub mod auth;
 pub mod config;
+pub mod core;
+pub mod mcp;
 pub mod server;
 pub mod store;
 pub mod web;

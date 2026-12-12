@@ -13,6 +13,7 @@ use tracing_subscriber::EnvFilter;
 
 use cookfile::auth;
 use cookfile::config::Config;
+use cookfile::core::ingredients::Seed;
 use cookfile::server;
 use cookfile::store::{RevokeOutcome, Store};
 
@@ -102,7 +103,8 @@ async fn main() -> ExitCode {
 /// Logs go to stderr: JSON when not on a terminal (deployments), compact text otherwise.
 /// `RUST_LOG` overrides the default level (info for `serve`, warn for admin commands).
 fn init_tracing(serving: bool) {
-    let default = if serving { "info" } else { "warn" };
+    // rmcp logs every stateless request at info; keep only its warnings.
+    let default = if serving { "info,rmcp=warn" } else { "warn" };
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default));
     let builder = tracing_subscriber::fmt()
         .with_env_filter(filter)
@@ -141,7 +143,17 @@ async fn open_store(config: &Config) -> Result<Store> {
 
 async fn migrate(config: &Config) -> Result<()> {
     let store = open_store(config).await?;
-    eprintln!("Database {} is up to date.", config.database.path.display());
+    let seed = Seed::embedded().context("reading the built-in ingredient seed")?;
+    let seeded = store
+        .apply_seed(&seed)
+        .await
+        .context("applying ingredient seed")?;
+    eprintln!(
+        "Database {} is up to date (ingredient seed: {} ingredients and {} aliases added).",
+        config.database.path.display(),
+        seeded.ingredients_added,
+        seeded.aliases_added
+    );
     for (version, description) in store.applied_migrations().await? {
         println!("{version:04} {description}");
     }
