@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an idea or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How might Cookfile solve it? If it adds an MCP tool, sketch its inputs and outputs.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Project principles
+      description: See CONTRIBUTING.md.
+      options:
+        - label: I checked this against the project principles (no server-side LLM calls, no photos/ads/tracking, small tool count, Cooklang as source of truth).
+          required: true

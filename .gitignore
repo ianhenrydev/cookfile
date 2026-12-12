@@ -1,0 +1,27 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Local config and secrets
+cookfile.toml
+.env
+.env.*
+!.env.example
+
+# SQLite databases (local dev)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Exports and scratch
+/export/
+/tmp/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
