@@ -431,7 +431,7 @@ pub async fn get(ctx: Context<'_>, request: GetRequest) -> Result<RecipeView> {
     })
 }
 
-fn names_of(rows: &[IngredientRow]) -> Vec<IngredientNames> {
+pub(crate) fn names_of(rows: &[IngredientRow]) -> Vec<IngredientNames> {
     rows.iter()
         .map(|r| IngredientNames {
             normalized: r.normalized_name.clone(),

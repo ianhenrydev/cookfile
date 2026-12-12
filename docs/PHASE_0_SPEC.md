@@ -294,7 +294,7 @@ GROUP BY r.id;
   - `structuredContent`: JSON matching the tool's declared `outputSchema`.
 - **Errors the model can fix** (bad slug, parse error, invalid date) return a tool result with `isError: true` and a message that says *how to fix it*. Protocol errors are reserved for real server faults.
 - **Rules are flagged, not hidden.** Recipes that conflict with household rules still appear, with a `conflicts` array. The agent decides.
-- **Dates** accept `YYYY-MM-DD` or the literals `today`, `this_week`, `next_week` where noted. All resolved in the household time zone.
+- **Dates** accept `YYYY-MM-DD` or the literals `today`, `yesterday`, `tomorrow` for a single day, and `this_week`, `next_week`, `last_week` for the start of a range, where noted. All resolved in the household time zone; weeks start on the household's `week_start`.
 - **Limits:** list results default to 10, max 25.
 - **Descriptions matter.** Tool descriptions below are the actual strings the model sees; keep them short, imperative, and specific about when to use the tool.
 
@@ -351,7 +351,10 @@ GROUP BY r.id;
   "remove_staples": ["garlic"]
 }
 ```
-All fields optional. Staple names are resolved to canonical ingredients; unknown names → `isError` listing close matches.
+All fields optional; `week_start` (`monday`/`sunday`) and `time_zone` (IANA) can be changed too. All-or-nothing: any invalid field → `isError`, nothing written.
+- Staple names are resolved to canonical ingredients; unknown names → `isError` listing close matches (shared words or similar spelling).
+- Rule `value` is text, except `avoid_combination`, which takes a list of two or more ingredients. Adding a rule that already exists (same kind and value) is a no-op. Unknown `remove_rule_ids` → `isError`.
+- Limits: 50 rules, 100 staples, 6 planned meals.
 
 **Output:** the full household profile (same as 7.1).
 
@@ -467,7 +470,9 @@ All fields optional. Staple names are resolved to canonical ingredients; unknown
 ### 7.6 `get_plan`
 **Description:** "Get the meal plan for a date range (default: this week). Shows each day's recipe or note."
 
-**Input:** `{ "start": "this_week", "days": 7 }` — `start` accepts a date or `this_week` / `next_week` (resolved using `week_start`). `days` 1–14.
+**Input:** `{ "start": "this_week", "days": 7 }` — `start` accepts a day or `this_week` / `next_week` / `last_week` (resolved using `week_start`). `days` 1–14.
+
+Each `recipe` also carries a `web_url` scaled to the planned servings. `unplanned_dates` lists days missing at least one of the household's planned meals.
 
 **Output:**
 ```json
@@ -498,11 +503,12 @@ All fields optional. Staple names are resolved to canonical ingredients; unknown
   "range": {"start": "2026-12-14", "end": "2026-12-20"}
 }
 ```
-- `mode` ∈ `merge` (default; upsert per date+meal) or `replace_range` (requires `range`; deletes entries in range first, in the same transaction).
+- `mode` ∈ `merge` (default; upsert per date+meal) or `replace_range` (requires `range`; deletes entries in range first, in the same transaction). `range.end` defaults to six days after `range.start`; every entry must fall inside the range.
 - An entry with `recipe_slug: null` and `note: null` deletes that slot.
-- All-or-nothing: any invalid slug/date → `isError`, nothing written.
+- `date` accepts a day (`YYYY-MM-DD`, `today`, `tomorrow`). `meal` must be one of the household's `planned_meals`; it defaults to `dinner` (or the only planned meal). `servings` defaults to the household's `default_servings`.
+- All-or-nothing: any invalid slug/date/meal → `isError`, nothing written. At most 50 entries and 31 days per call.
 
-**Output:** same shape as `get_plan` for the affected range, plus `warnings` (rule conflicts, recipe cooked within the last 14 days).
+**Output:** same shape as `get_plan` for the affected range (the `range`, or the span of the entries), plus `warnings`: `rule_conflict`, `recently_cooked` (within the last 14 days), `repeat_in_plan` (same recipe twice in the affected days), `past_date`.
 
 ### 7.8 `get_plan_ingredients`
 **Description:** "Get the combined ingredient list for planned recipes in a date range, scaled to planned servings, grouped by aisle. Staples are excluded unless include_staples is true. Use this to build the shopping list."
@@ -536,12 +542,14 @@ See §8 for the aggregation algorithm.
 
 **Input:** `{ "recipe_slug": "...", "date": "today", "rating": 4, "notes": "more garlic next time", "mark_tested": true }`
 
-**Output:** `{ "logged": true, "recipe_slug": "...", "stats": {"times_cooked": 4, "last_cooked": "2026-12-12", "avg_rating": 4.3}, "tested": true }`
+**Output:** `{ "logged": true, "updated_existing": false, "recipe_slug": "...", "date": "2026-12-12", "stats": {"times_cooked": 4, "last_cooked": "2026-12-12", "avg_rating": 4.3}, "tested": true }`
+
+`date` accepts `YYYY-MM-DD`, `today` (default), or `yesterday`; future dates → `isError`. Logging the same recipe on the same date again updates that entry's rating and notes instead of counting it twice (`updated_existing: true`), so retries are safe.
 
 ### 7.10 `get_history`
 **Description:** "Get what the household cooked recently, or the full history of one recipe. Use for variety ('avoid repeats') and favorites."
 
-**Input:** `{ "days": 28, "recipe_slug": null, "limit": 25 }`
+**Input:** `{ "days": 28, "recipe_slug": null, "limit": 25 }` — `days` 1–365 (ignored with `recipe_slug`, which returns that recipe's whole history with `since: null`); `limit` 1–25. Entries also carry `logged_by` (member name); `total_entries` counts entries before `limit`, and the summary covers all of them.
 
 **Output:**
 ```json
@@ -763,7 +771,7 @@ CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, build Docker 
 - [x] **M0 — Open-source scaffold** (first commit): licenses, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, templates, docs.
 - [x] **M1 — Skeleton** (½ weekend): Cargo project (`license = "MIT OR Apache-2.0"`), CI workflow, config, axum `/healthz`, sqlx migrations, CLI `household`/`user` commands, token auth extractor, Dockerfile.
 - [x] **M2 — Recipes core** (1 weekend): Cooklang parse + metadata, ingredient seed + normalization, save transaction, FTS, scaling. Tools 3, 4, 5. Unit tests.
-- [ ] **M3 — Household, plan, history** (½ weekend): tools 1, 2, 6, 7, 9, 10. Rule conflicts. Date resolution.
+- [x] **M3 — Household, plan, history** (½ weekend): tools 1, 2, 6, 7, 9, 10. Rule conflicts. Date resolution.
 - [ ] **M4 — Aggregation** (¼ weekend): tool 8 + tests.
 - [ ] **M5 — Web + deploy** (½ weekend): `/`, `/r/{slug}`, login, CSS; deploy with TLS + Litestream; restore drill.
 - [ ] **M6 — Migrate + skill** (¼ weekend): import Google Docs recipes, set rules/staples, update skill, first real planning session.
