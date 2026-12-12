@@ -4,7 +4,7 @@
 
 You plan meals by talking to the AI agent you already use (Claude, ChatGPT, or any MCP client). Cookfile keeps the parts your agent can't: your recipes as structured plain text, what you planned, what you actually cooked, your household's rules, and the shopping list. A tiny, fast, ad-free web UI covers the moments you're away from the chat, like the grocery aisle or the stove.
 
-> **Status: pre-alpha.** The server runs nine of its ten MCP tools: recipes, household profile and rules, the meal plan, and cooking history. The shopping-list tool and web pages are still to come. We're building [Phase 0](docs/PHASE_0_SPEC.md) in the open. Star or watch the repo to follow along.
+> **Status: pre-alpha.** The server runs all ten of its MCP tools: recipes, household profile and rules, the meal plan, the shopping list, and cooking history. The web recipe pages and deployment are still to come. We're building [Phase 0](docs/PHASE_0_SPEC.md) in the open. Star or watch the repo to follow along.
 
 ## Why
 

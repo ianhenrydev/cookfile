@@ -1,5 +1,6 @@
 //! Domain logic shared by the MCP tools, web pages, and CLI.
 
+pub mod aggregate;
 pub mod cooklang;
 pub mod dates;
 pub mod history;

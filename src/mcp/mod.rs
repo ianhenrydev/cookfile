@@ -32,7 +32,7 @@ pub type McpService = StreamableHttpService<Cookfile, NeverSessionManager>;
 const INSTRUCTIONS: &str = "Cookfile is this household's recipe box, meal plan, and cooking \
 history. Start with get_household for servings, rules, and staples. To plan: check get_history \
 for recent meals, search_recipes before inventing a recipe, save_recipe for new ones (Cooklang), \
-then set_plan. get_recipe reads a recipe scaled to the servings you need; log_cooked records \
+then set_plan, and get_plan_ingredients for the shopping list. get_recipe reads a recipe scaled to the servings you need; log_cooked records \
 what was made. Results flag conflicts with household rules rather than hiding those recipes; \
 you decide what to do about them.";
 
