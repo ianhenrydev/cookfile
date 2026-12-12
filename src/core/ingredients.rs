@@ -307,6 +307,66 @@ impl IngredientIndex {
         }
         best.map(|(_, name)| name)
     }
+
+    /// Up to `n` canonical names loosely resembling `raw_name` (a shared word, one name
+    /// containing the other, or similar spelling), best first. For "unknown ingredient" errors.
+    pub fn close_matches(&self, raw_name: &str, n: usize) -> Vec<&str> {
+        let normalized = normalize_name(raw_name);
+        if normalized.is_empty() {
+            return Vec::new();
+        }
+        let words: Vec<&str> = normalized.split(' ').collect();
+        let mut scored: Vec<(f64, &str)> = self
+            .all
+            .iter()
+            .filter_map(|c| {
+                let candidate = normalize_name(&c.name);
+                let cwords: Vec<&str> = candidate.split(' ').collect();
+                let shared = words.iter().filter(|w| cwords.contains(w)).count();
+                #[allow(clippy::cast_precision_loss)]
+                let mut score = shared as f64 / (words.len() + cwords.len() - shared) as f64;
+                if candidate.contains(&normalized) || normalized.contains(&candidate) {
+                    score += 0.5;
+                }
+                // Typos: "mozarella" ~ "mozzarella cheese".
+                let spelling = bigram_similarity(&normalized, &candidate);
+                if spelling >= 0.6 {
+                    score = score.max(spelling);
+                }
+                (score > 0.0).then_some((score, c.name.as_str()))
+            })
+            .collect();
+        scored.sort_by(|a, b| {
+            b.0.partial_cmp(&a.0)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.1.len().cmp(&b.1.len()))
+                .then_with(|| a.1.cmp(b.1))
+        });
+        scored.into_iter().take(n).map(|(_, name)| name).collect()
+    }
+}
+
+/// Dice similarity of two strings' character bigrams, ignoring spaces: 0.0 to 1.0.
+fn bigram_similarity(a: &str, b: &str) -> f64 {
+    fn bigrams(s: &str) -> Vec<(char, char)> {
+        let chars: Vec<char> = s.chars().filter(|c| !c.is_whitespace()).collect();
+        chars.windows(2).map(|w| (w[0], w[1])).collect()
+    }
+    let (a, mut b) = (bigrams(a), bigrams(b));
+    let total = a.len() + b.len();
+    if total == 0 {
+        return 0.0;
+    }
+    let mut shared = 0;
+    for pair in &a {
+        if let Some(i) = b.iter().position(|p| p == pair) {
+            b.swap_remove(i);
+            shared += 1;
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let similarity = (2 * shared) as f64 / total as f64;
+    similarity
 }
 
 /// Whether `needle`'s words appear as a contiguous run in `haystack` (both normalized).
@@ -546,6 +606,21 @@ mod tests {
         assert_eq!(index.closest("roasted bell peppers"), Some("bell pepper"));
         assert_eq!(index.closest("corn tortillas"), None);
         assert_eq!(index.closest("dragon fruit"), None);
+    }
+
+    #[test]
+    fn close_matches_are_loose_and_ranked() {
+        let index = index();
+        assert_eq!(
+            index.close_matches("mozzarella", 3),
+            ["fresh mozzarella", "mozzarella cheese"]
+        );
+        assert_eq!(index.close_matches("corn tortillas", 3), ["flour tortilla"]);
+        assert_eq!(index.close_matches("pepper", 1), ["bell pepper"]);
+        assert!(index.close_matches("dragon fruit", 3).is_empty());
+        assert!(index.close_matches("  ", 3).is_empty());
+        assert_eq!(index.close_matches("mozarella", 1), ["fresh mozzarella"]);
+        assert_eq!(index.close_matches("tortila", 1), ["flour tortilla"]);
     }
 
     #[test]

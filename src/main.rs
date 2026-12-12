@@ -252,10 +252,5 @@ fn non_empty<'a>(flag: &str, value: &'a str) -> Result<&'a str> {
 /// Validate an IANA time zone name and return its canonical spelling.
 fn canonical_time_zone(name: &str) -> Result<String> {
     let name = non_empty("--tz", name)?;
-    let tz = jiff::tz::TimeZone::get(name).with_context(|| {
-        format!(
-            "unknown time zone {name:?}; use an IANA name like America/New_York or Europe/London"
-        )
-    })?;
-    Ok(tz.iana_name().unwrap_or(name).to_owned())
+    cookfile::core::dates::canonical_time_zone(name).map_err(anyhow::Error::msg)
 }

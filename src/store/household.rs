@@ -165,3 +165,149 @@ impl Store {
         .await
     }
 }
+
+/// A rule to add. `value` is stored as given: text, or a JSON array for combinations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewRule {
+    pub kind: String,
+    pub value: String,
+    pub note: Option<String>,
+}
+
+/// Everything `update_household` can change, already validated and resolved.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HouseholdChanges {
+    pub time_zone: Option<String>,
+    pub week_start: Option<String>,
+    pub default_servings: Option<i64>,
+    /// JSON array of meal names.
+    pub planned_meals: Option<String>,
+    pub add_rules: Vec<NewRule>,
+    pub remove_rule_ids: Vec<i64>,
+    pub add_staple_ids: Vec<i64>,
+    pub remove_staple_ids: Vec<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ChangeOutcome {
+    Applied,
+    /// These rule IDs aren't the household's; nothing was changed.
+    UnknownRuleIds(Vec<i64>),
+}
+
+impl Store {
+    /// Apply household changes in one transaction: all or nothing.
+    ///
+    /// Adding a rule that already exists (same kind and value) is a no-op, as is
+    /// adding a staple twice or removing one that isn't there.
+    pub async fn update_household(
+        &self,
+        household_id: &str,
+        changes: &HouseholdChanges,
+    ) -> sqlx::Result<ChangeOutcome> {
+        let mut tx = self.pool.begin_with("BEGIN IMMEDIATE").await?;
+
+        let mut unknown = Vec::new();
+        for id in &changes.remove_rule_ids {
+            let found: Option<(i64,)> =
+                sqlx::query_as("SELECT id FROM household_rule WHERE id = ? AND household_id = ?")
+                    .bind(id)
+                    .bind(household_id)
+                    .fetch_optional(&mut *tx)
+                    .await?;
+            if found.is_none() && !unknown.contains(id) {
+                unknown.push(*id);
+            }
+        }
+        if !unknown.is_empty() {
+            return Ok(ChangeOutcome::UnknownRuleIds(unknown));
+        }
+
+        sqlx::query(
+            "UPDATE household SET
+               time_zone = COALESCE(?, time_zone),
+               week_start = COALESCE(?, week_start),
+               default_servings = COALESCE(?, default_servings),
+               planned_meals = COALESCE(?, planned_meals)
+             WHERE id = ?",
+        )
+        .bind(&changes.time_zone)
+        .bind(&changes.week_start)
+        .bind(changes.default_servings)
+        .bind(&changes.planned_meals)
+        .bind(household_id)
+        .execute(&mut *tx)
+        .await?;
+
+        for id in &changes.remove_rule_ids {
+            sqlx::query("DELETE FROM household_rule WHERE id = ? AND household_id = ?")
+                .bind(id)
+                .bind(household_id)
+                .execute(&mut *tx)
+                .await?;
+        }
+        let created_at = now();
+        for rule in &changes.add_rules {
+            sqlx::query(
+                "INSERT INTO household_rule (household_id, kind, value, note, created_at)
+                 SELECT ?, ?, ?, ?, ?
+                 WHERE NOT EXISTS (
+                   SELECT 1 FROM household_rule WHERE household_id = ? AND kind = ? AND value = ?)",
+            )
+            .bind(household_id)
+            .bind(&rule.kind)
+            .bind(&rule.value)
+            .bind(&rule.note)
+            .bind(&created_at)
+            .bind(household_id)
+            .bind(&rule.kind)
+            .bind(&rule.value)
+            .execute(&mut *tx)
+            .await?;
+        }
+        for id in &changes.remove_staple_ids {
+            sqlx::query("DELETE FROM staple WHERE household_id = ? AND ingredient_id = ?")
+                .bind(household_id)
+                .bind(id)
+                .execute(&mut *tx)
+                .await?;
+        }
+        for id in &changes.add_staple_ids {
+            sqlx::query(
+                "INSERT INTO staple (household_id, ingredient_id) VALUES (?, ?)
+                 ON CONFLICT DO NOTHING",
+            )
+            .bind(household_id)
+            .bind(id)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
+        Ok(ChangeOutcome::Applied)
+    }
+
+    /// Names of the household's active (non-revoked) members, oldest first.
+    pub async fn active_member_names(&self, household_id: &str) -> sqlx::Result<Vec<String>> {
+        let rows: Vec<(String,)> = sqlx::query_as(
+            "SELECT name FROM member WHERE household_id = ? AND revoked_at IS NULL
+             ORDER BY created_at, id",
+        )
+        .bind(household_id)
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows.into_iter().map(|(name,)| name).collect())
+    }
+
+    /// Canonical names of the household's staples, alphabetical.
+    pub async fn staple_names(&self, household_id: &str) -> sqlx::Result<Vec<String>> {
+        let rows: Vec<(String,)> = sqlx::query_as(
+            "SELECT i.name FROM staple s JOIN ingredient i ON i.id = s.ingredient_id
+             WHERE s.household_id = ? ORDER BY i.name",
+        )
+        .bind(household_id)
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows.into_iter().map(|(name,)| name).collect())
+    }
+}

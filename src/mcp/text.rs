@@ -3,7 +3,10 @@
 
 use std::fmt::Write;
 
-use crate::core::recipes::{IngredientView, RecipeView, SaveOutcome, SearchOutcome};
+use crate::core::history::{HistoryView, LogCookedOutcome};
+use crate::core::household::{HouseholdView, RuleValue};
+use crate::core::plan::{PlanView, SetPlanOutcome};
+use crate::core::recipes::{IngredientView, RecipeView, SaveOutcome, SearchOutcome, WarningView};
 
 pub fn search(outcome: &SearchOutcome) -> String {
     if outcome.results.is_empty() {
@@ -188,13 +191,161 @@ pub fn saved(outcome: &SaveOutcome) -> String {
         count(outcome.step_count, "step"),
         outcome.web_url
     );
-    if !outcome.warnings.is_empty() {
+    push_warnings(&mut out, &outcome.warnings);
+    out
+}
+
+pub fn household(h: &HouseholdView) -> String {
+    let mut out = format!(
+        "{} · {} · week starts {} · plans {} for {} servings by default",
+        h.name,
+        h.time_zone,
+        h.week_start,
+        h.planned_meals.join(", "),
+        h.default_servings
+    );
+    let members: Vec<&str> = h.members.iter().map(|m| m.name.as_str()).collect();
+    if !members.is_empty() {
+        let _ = write!(out, "\nMembers: {}", members.join(", "));
+    }
+    if h.rules.is_empty() {
+        out.push_str("\nRules: none");
+    } else {
+        out.push_str("\nRules:");
+        for rule in &h.rules {
+            let value = match &rule.value {
+                RuleValue::Text(text) => text.clone(),
+                RuleValue::List(items) => items.join(" + "),
+            };
+            let _ = write!(out, "\n- [{}] {}: {value}", rule.id, rule.kind.as_str());
+            if let Some(note) = &rule.note {
+                let _ = write!(out, " ({note})");
+            }
+        }
+    }
+    let _ = write!(
+        out,
+        "\nStaples: {}",
+        if h.staples.is_empty() {
+            "none".to_owned()
+        } else {
+            h.staples.join(", ")
+        }
+    );
+    out
+}
+
+pub fn plan(plan: &PlanView) -> String {
+    let mut out = format!("Plan {} to {}:", plan.start, plan.end);
+    if plan.entries.is_empty() {
+        out.push_str(" nothing planned.");
+    }
+    for entry in &plan.entries {
+        let _ = write!(out, "\n- {} {} {}: ", entry.weekday, entry.date, entry.meal);
+        match &entry.recipe {
+            Some(recipe) => {
+                let _ = write!(out, "{} ({})", recipe.title, recipe.slug);
+                if let Some(servings) = entry.servings {
+                    let _ = write!(out, " · serves {servings}");
+                }
+                if let Some(minutes) = recipe.total_minutes {
+                    let _ = write!(out, " · {minutes} min");
+                }
+                if let Some(note) = &entry.note {
+                    let _ = write!(out, " · {note}");
+                }
+            }
+            None => out.push_str(entry.note.as_deref().unwrap_or("")),
+        }
+    }
+    if !plan.unplanned_dates.is_empty() {
+        let _ = write!(out, "\nUnplanned: {}", plan.unplanned_dates.join(", "));
+    }
+    out
+}
+
+pub fn plan_set(outcome: &SetPlanOutcome) -> String {
+    let mut out = format!("Plan updated.\n{}", plan(&outcome.plan));
+    push_warnings(&mut out, &outcome.warnings);
+    out
+}
+
+pub fn logged(outcome: &LogCookedOutcome) -> String {
+    let stats = &outcome.stats;
+    let mut out = format!(
+        "{} {} as cooked on {}. Cooked {}× in all",
+        if outcome.updated_existing {
+            "Updated the log for"
+        } else {
+            "Logged"
+        },
+        outcome.recipe_slug,
+        outcome.date,
+        stats.times_cooked
+    );
+    if let Some(rating) = stats.avg_rating {
+        let _ = write!(out, ", rated {rating:.1} on average");
+    }
+    out.push('.');
+    if outcome.tested {
+        out.push_str(" Tested.");
+    }
+    out
+}
+
+pub fn history(history: &HistoryView) -> String {
+    let mut out = match &history.since {
+        Some(since) => format!(
+            "Cooked since {since}: {}",
+            count(history.total_entries, "meal")
+        ),
+        None => format!("History: {}", count(history.total_entries, "time")),
+    };
+    if history.entries.len() < history.total_entries {
+        let _ = write!(out, " (showing {})", history.entries.len());
+    }
+    for entry in &history.entries {
+        let _ = write!(
+            out,
+            "\n- {} {} ({})",
+            entry.date, entry.title, entry.recipe_slug
+        );
+        if let Some(rating) = entry.rating {
+            let _ = write!(out, " · rated {rating}");
+        }
+        if let Some(notes) = &entry.notes {
+            let _ = write!(out, " · \"{notes}\"");
+        }
+    }
+    let most: Vec<String> = history
+        .summary
+        .most_cooked
+        .iter()
+        .filter(|c| c.count > 1)
+        .map(|c| format!("{} ×{}", c.slug, c.count))
+        .collect();
+    if !most.is_empty() {
+        let _ = write!(out, "\nMost cooked: {}", most.join(", "));
+    }
+    let rated: Vec<String> = history
+        .summary
+        .top_rated
+        .iter()
+        .map(|r| format!("{} {:.1}", r.slug, r.avg_rating))
+        .collect();
+    if !rated.is_empty() {
+        let _ = write!(out, "\nTop rated: {}", rated.join(", "));
+    }
+    out
+}
+
+fn push_warnings(out: &mut String, warnings: &[WarningView]) {
+    if !warnings.is_empty() {
         out.push_str("\nWarnings:");
-        for warning in &outcome.warnings {
+        for warning in warnings {
             let _ = write!(out, "\n- [{}] {}", warning.code, warning.message);
         }
     }
-    out
 }
 
 #[cfg(test)]

@@ -2,7 +2,10 @@
 
 pub mod cooklang;
 pub mod dates;
+pub mod history;
+pub mod household;
 pub mod ingredients;
+pub mod plan;
 pub mod recipes;
 pub mod rules;
 pub mod scaling;
