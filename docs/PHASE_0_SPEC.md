@@ -592,7 +592,7 @@ aliases = ["bell peppers", "red bell pepper", "green bell pepper", "sweet pepper
   1. `Authorization: Bearer ckf_...` (Claude Code, MCP Inspector, scripts)
   2. **Capability URL** `/mcp/t/{token}` for MCP clients whose UI only accepts a URL. ⚠️ Verify the current Claude custom-connector auth options at build time; if a static header is supported, prefer it.
 - Web login: `GET /login?token=...` → sets `HttpOnly; Secure; SameSite=Lax` cookie containing the token hash lookup key (session row not needed in Phase 0; cookie holds a signed member id with `cookie` crate + server secret). Redirects to `/` and strips the token from the URL.
-- Constant-time hash comparison; tokens never logged (path redaction middleware for `/mcp/t/*` and `/login`).
+- Tokens are looked up by their SHA-256 hash, so lookup timing reveals nothing useful (a hash prefix doesn't help forge a token). Tokens are never logged: request logs record the path only (no query string) with `/mcp/t/{token}` redacted.
 - `cookfile user revoke <member>` sets `revoked_at`.
 - HTTPS only (reverse proxy or platform TLS). Basic per-token rate limit: 60 req/min (`tower_governor` or a simple in-memory bucket).
 
@@ -626,13 +626,13 @@ cookfile ingredient unmatched --household <id>        # report raw names with no
 
 ## 12. Configuration
 
-`cookfile.toml` (all keys overridable by `COOKFILE_*` env vars):
+`cookfile.toml` (every key optional; each overridable by a `COOKFILE_<SECTION>_<KEY>` env var, e.g. `COOKFILE_SERVER_BIND`, `COOKFILE_DATABASE_PATH`). See `cookfile.example.toml`.
 
 ```toml
 [server]
 bind = "0.0.0.0:8080"
 public_url = "https://cookfile.example.com"
-cookie_secret = "env:COOKFILE_COOKIE_SECRET"
+# cookie_secret: set COOKFILE_SERVER_COOKIE_SECRET rather than writing it here
 
 [database]
 path = "/data/cookfile.db"
@@ -700,7 +700,7 @@ cookfile/
 ```
 
 ### Crates (pin exact versions at implementation time)
-`tokio`, `axum`, `tower-http`, `rmcp` (server + streamable HTTP features), `sqlx` (sqlite, migrate, macros), `cooklang`, `serde`, `serde_json`, `schemars`, `maud`, `clap`, `jiff` (tz-aware dates), `ulid`, `sha2`, `base64`, `rand`, `subtle`, `cookie`, `tracing`, `tracing-subscriber`, `thiserror`, `anyhow`, `toml`.
+`tokio`, `axum`, `tower-http`, `rmcp` (server + streamable HTTP features), `sqlx` (sqlite, migrate, macros), `cooklang`, `serde`, `serde_json`, `schemars`, `maud`, `clap`, `jiff` (tz-aware dates), `ulid`, `sha2`, `base64`, `rand`, `cookie`, `tracing`, `tracing-subscriber`, `thiserror`, `anyhow`, `toml`.
 
 ## 14. Deployment
 
@@ -757,7 +757,7 @@ CI: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, build Docker 
 ## 19. Milestones
 
 - [x] **M0 — Open-source scaffold** (first commit): licenses, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, templates, docs.
-- [ ] **M1 — Skeleton** (½ weekend): Cargo project (`license = "MIT OR Apache-2.0"`), CI workflow, config, axum `/healthz`, sqlx migrations, CLI `household`/`user` commands, token auth extractor, Dockerfile.
+- [x] **M1 — Skeleton** (½ weekend): Cargo project (`license = "MIT OR Apache-2.0"`), CI workflow, config, axum `/healthz`, sqlx migrations, CLI `household`/`user` commands, token auth extractor, Dockerfile.
 - [ ] **M2 — Recipes core** (1 weekend): Cooklang parse + metadata, ingredient seed + normalization, save transaction, FTS, scaling. Tools 3, 4, 5. Unit tests.
 - [ ] **M3 — Household, plan, history** (½ weekend): tools 1, 2, 6, 7, 9, 10. Rule conflicts. Date resolution.
 - [ ] **M4 — Aggregation** (¼ weekend): tool 8 + tests.

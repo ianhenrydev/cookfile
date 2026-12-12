@@ -1,0 +1,28 @@
+# Cookfile configuration. Copy to cookfile.toml (git-ignored) and edit.
+#
+# Every key is optional; the values below are the defaults.
+# Each key can be overridden by an environment variable named
+# COOKFILE_<SECTION>_<KEY>, e.g. COOKFILE_SERVER_BIND or COOKFILE_DATABASE_PATH.
+# The config file path itself comes from --config or COOKFILE_CONFIG.
+
+[server]
+# Address to listen on. Use 0.0.0.0:8080 inside a container.
+bind = "127.0.0.1:8080"
+
+# Externally visible base URL, used to build links in tool results.
+public_url = "http://localhost:8080"
+
+# Secret for signing web login cookies (needed once web pages ship).
+# Keep it out of this file: set COOKFILE_SERVER_COOKIE_SECRET instead.
+# cookie_secret = ""
+
+[database]
+# SQLite file. Created, with its parent directory, if missing.
+path = "cookfile.db"
+
+[limits]
+# Per-member request budget for authenticated endpoints.
+requests_per_minute = 60
+
+# Largest Cooklang recipe accepted by save_recipe, in bytes.
+max_recipe_bytes = 65536
