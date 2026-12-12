@@ -1,0 +1,19 @@
+# Build artifacts and VCS
+target
+.git
+.github
+
+# Local config, secrets, and databases
+cookfile.toml
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+export
+
+# The image pins its own Rust version (Dockerfile RUST_VERSION); a toolchain
+# file here would make rustup download another toolchain during the build.
+rust-toolchain.toml

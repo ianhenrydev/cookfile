@@ -22,10 +22,32 @@ Before proposing a feature, check it against these. They are deliberate:
 
 ## Development
 
-Setup instructions will land with the first code (Phase 0, milestone M1). Expected baseline:
+You need stable Rust; `rust-toolchain.toml` selects it, with rustfmt and clippy. SQLite is bundled, so there's nothing else to install.
 
-- Stable Rust (see `rust-toolchain.toml` once added)
-- `cargo fmt`, `cargo clippy -- -D warnings`, and `cargo test` must pass
+```sh
+cargo test
+cargo run -- household create --name "Dev household" --tz America/New_York   # prints the household ID
+cargo run -- user add --household <household-id> --name Me                  # prints a token, once
+cargo run -- serve                                                           # http://127.0.0.1:8080/healthz
+```
+
+By default the server listens on `127.0.0.1:8080` and stores data in `./cookfile.db`. To change that, copy `cookfile.example.toml` to `cookfile.toml` (git-ignored) or set `COOKFILE_<SECTION>_<KEY>` environment variables, e.g. `COOKFILE_DATABASE_PATH`.
+
+Before you open a PR, these must pass (CI runs the same):
+
+```sh
+cargo fmt --all --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+To build and run the container image:
+
+```sh
+docker build -t cookfile .
+docker run -p 8080:8080 -v cookfile-data:/data cookfile
+docker run --rm -v cookfile-data:/data cookfile household list
+```
 - New behavior comes with tests; MCP tool changes come with updated tool descriptions and docs
 
 ## Pull requests
